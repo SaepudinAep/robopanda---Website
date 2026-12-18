@@ -1,7 +1,7 @@
 # Evaluasi Audit Modul Rekap Absensi — Fokus Bagian Private
 
 > Objek: `modules/rekap-absensi-module.js` (933 baris, READ-ONLY) + skema & data Supabase.
-> Metode: telaah kode lengkap (state, scope, fetch, render) + verifikasi lintas modul (Gallery & Kurikulum sebagai acuan) + telaah `schema.sql` & `LAPORAN-DATABASE-SUPABASE.md`.
+> Metode: telaah kode lengkap (state, scope, fetch, render) + verifikasi lintas modul (Gallery & Kurikulum sebagai acuan) + telaah [`schema.sql`](../database/schema.sql) & [`LAPORAN-DATABASE-SUPABASE.md`](../database/LAPORAN-DATABASE-SUPABASE.md).
 > Tanggal audit: 2026-09-10
 
 ## 1. Ringkasan Modul
@@ -39,8 +39,8 @@ init(canvas, profile)
 
 | Buruk di sisi | Kode/Data |
 |---|---|
-| `schema.sql` TIDAK berisi `ALTER TABLE … ENABLE ROW LEVEL SECURITY` maupun `CREATE POLICY` untuk **satupun** tabel private. | `schema.sql` (tabel private 129–244) |
-| `LAPORAN-DATABASE-SUPABASE.md §2` mengonfirmasi `class_private`, `students_private`, `pertemuan_private`, `attendance_private`, bahkan `user_profiles` (berisi email & role semua user) **terbaca oleh klien anonim** lewat REST. Hanya `schools` & `menu_categories/app_menus` tertutup RLS. | `LAPORAN-DATABASE-SUPABASE.md` baris 25–38 |
+| [`schema.sql`](../database/schema.sql) TIDAK berisi `ALTER TABLE … ENABLE ROW LEVEL SECURITY` maupun `CREATE POLICY` untuk **satupun** tabel private. | Snapshot skema (tabel private 129–244) |
+| [`LAPORAN-DATABASE-SUPABASE.md`](../database/LAPORAN-DATABASE-SUPABASE.md) §2 mencatat `class_private`, `students_private`, `pertemuan_private`, `attendance_private`, bahkan `user_profiles` (berisi email & role semua user) **terbaca oleh klien anonim** lewat REST. Hanya `schools` & `menu_categories/app_menus` tertutup RLS. | Laporan Supabase baris 25–38 |
 | `config.js` menyimpan **key publishable** (anon) hardcoded di bundle klien. | `assets/js/config.js:5` |
 
 **Dampak:** "Privasi" bagian rekap private saat ini **hanya penyembunyian UI**. Siapa pun — bahkan tanpa login — dapat memanggil mis. `GET /rest/v1/attendance_private?select=*`, `…/students_private?select=*`, dan membaca nama siswa, jadwal, materi, serta nilai sikap/fokus/pemahaman seluruh pengguna, karena filter scope di client tidak pernah sampai ke server.

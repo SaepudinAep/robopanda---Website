@@ -2,7 +2,18 @@
 
 Situs Robopanda untuk menampilkan karya robotik, materi belajar, kurikulum, galeri, dan rekap pembelajaran. Repo ini berisi situs statis berbasis HTML, CSS, dan JavaScript ES modules yang terhubung langsung ke Supabase; tidak ada backend aplikasi atau proses build lokal di repo.
 
-> Dokumen ini merangkum struktur dan perilaku yang terlihat di source code repo. Data, konfigurasi, dan kebijakan Supabase yang aktif di production perlu diverifikasi langsung; `schema.sql` dan laporan lama bukan bukti bahwa database live masih sama.
+> Dokumen ini merangkum struktur dan perilaku yang terlihat di source code repo. Data, konfigurasi, dan kebijakan Supabase yang aktif di production perlu diverifikasi langsung; [schema snapshot](database/schema.sql) dan laporan lama bukan bukti bahwa database live masih sama.
+
+## Dokumentasi per area
+
+| Area | Isi |
+|---|---|
+| [Database](database/) | Snapshot skema dan laporan studi Supabase. |
+| [Modul](modules/) | Evaluasi Kurikulum dan audit Rekap Absensi. |
+| [Website](website/) | Review dan rekomendasi landing page. |
+| [Legacy](legacy/README.md) | Keterangan arsip kode dan snapshot generasi lama. |
+
+Dokumen ini menjadi indeks dokumentasi teknis dan usulan perbaikan. Simpan dokumentasi berikutnya di `plan/` pada folder area yang sesuai.
 
 ## Status singkat
 
@@ -44,13 +55,13 @@ Penyaringan berdasarkan role di browser membantu mengatur tampilan, tetapi bukan
 | `assets/css/style_explorer.css` | Stylesheet yang dipakai entry point SPA. |
 | `modules/` | Implementasi modul aplikasi aktif. |
 | `learning.html`, `scratch/` | Konten belajar mandiri dan beberapa proyek/tutorial Scratch di luar SPA. |
-| `schema.sql` | Snapshot konteks struktur tabel. File ini sendiri memperingatkan bahwa urutan/constraint mungkin tidak valid untuk dijalankan sebagai SQL migrasi. |
-| `EVALUASI-MODUL-KURIKULUM.md` | Evaluasi dan usulan pengembangan modul Kurikulum. |
-| `EVALUASI-MODUL-REKAP-ABSENSI.md` | Audit modul Rekap Absensi, termasuk catatan implementasi dan risiko yang ditemukan saat audit. |
-| `LAPORAN-DATABASE-SUPABASE.md` | Hasil studi database pada tanggal yang tercantum di dalam dokumen; angka dan statusnya bersifat snapshot. |
-| `_legacy/` | Arsip kode lama dan snapshot. Jangan jadikan sumber perubahan fitur aktif. Baca `_legacy/README.md` sebelum mengubah isinya. |
+| [`database/schema.sql`](database/schema.sql) | Snapshot konteks struktur tabel. File ini sendiri memperingatkan bahwa urutan/constraint mungkin tidak valid untuk dijalankan sebagai SQL migrasi. |
+| [`modules/EVALUASI-MODUL-KURIKULUM.md`](modules/EVALUASI-MODUL-KURIKULUM.md) | Evaluasi dan usulan pengembangan modul Kurikulum. |
+| [`modules/EVALUASI-MODUL-REKAP-ABSENSI.md`](modules/EVALUASI-MODUL-REKAP-ABSENSI.md) | Audit modul Rekap Absensi, termasuk catatan implementasi dan risiko yang ditemukan saat audit. |
+| [`database/LAPORAN-DATABASE-SUPABASE.md`](database/LAPORAN-DATABASE-SUPABASE.md) | Hasil studi database pada tanggal yang tercantum di dalam dokumen; angka dan statusnya bersifat snapshot. |
+| [`website/REVIEW-LANDING-PAGE.md`](website/REVIEW-LANDING-PAGE.md) | Review kondisi landing page serta rekomendasi pengembangannya. |
+| [`_legacy/`](../_legacy/) | Arsip kode lama dan snapshot. Jangan jadikan sumber perubahan fitur aktif; lihat [catatan arsip](legacy/README.md). |
 | `explorer.html` | URL lama yang langsung mengalihkan pengguna ke `index.html`. |
-| `style.css` | Stylesheet tambahan di root; tidak dirujuk oleh entry point `index.html` saat ini. |
 | `CNAME` | Nama domain kustom untuk hosting statis. |
 
 ## Modul aplikasi
@@ -62,14 +73,14 @@ Penyaringan berdasarkan role di browser membantu mengatur tampilan, tetapi bukan
 | `modules/kurikulum-module.js` | Tampilan read-only tiga tab: Silabus, Lesson Plan, dan On Progress; memiliki filter/pencarian serta tampilan cetak. |
 | `modules/rekap-absensi-module.js` | Rekap read-only untuk absensi dan materi terajarkan; mendukung konteks sekolah/private, rentang sesi, dan siklus billing. |
 
-Modul menggunakan tabel Supabase yang sesuai domain, antara lain `levels`, `sub_levels`, `materi`, `materi_private`, `pertemuan_kelas`, `pertemuan_private`, `attendance`, `attendance_private`, dan `gallery_contents`. Lihat `schema.sql` untuk snapshot relasi yang terdokumentasi.
+Modul menggunakan tabel Supabase yang sesuai domain, antara lain `levels`, `sub_levels`, `materi`, `materi_private`, `pertemuan_kelas`, `pertemuan_private`, `attendance`, `attendance_private`, dan `gallery_contents`. Lihat [snapshot skema](database/schema.sql) untuk relasi yang terdokumentasi.
 
 ## Hal yang perlu diperhatikan
 
-1. **Verifikasi keamanan data sebelum mengandalkan pembatasan role.** Audit di `EVALUASI-MODUL-REKAP-ABSENSI.md` dan `LAPORAN-DATABASE-SUPABASE.md` mencatat risiko kebijakan RLS pada data private/profil. `schema.sql` yang ada tidak mendefinisikan kebijakan RLS. Ini temuan dari snapshot audit dan file repo, bukan konfirmasi kondisi live hari ini. Periksa ulang RLS dan akses anonim di Supabase; jangan menganggap filter UI sebagai perlindungan.
+1. **Verifikasi keamanan data sebelum mengandalkan pembatasan role.** [Audit Rekap Absensi](modules/EVALUASI-MODUL-REKAP-ABSENSI.md) dan [laporan Supabase](database/LAPORAN-DATABASE-SUPABASE.md) mencatat risiko kebijakan RLS pada data private/profil. [Snapshot skema](database/schema.sql) tidak mendefinisikan kebijakan RLS. Ini temuan dari snapshot audit dan file repo, bukan konfirmasi kondisi live hari ini. Periksa ulang RLS dan akses anonim di Supabase; jangan menganggap filter UI sebagai perlindungan.
 2. **Sebagian tautan belajar tampak mengarah ke file yang tidak ada di repo.** Contohnya halaman `learning.html` merujuk ke beberapa halaman kursus yang tidak terlacak, dan daftar proyek di `scratch/scratch.html` mencantumkan halaman detail yang tidak tersedia. `scratch/stickman.html` juga merujuk ke direktori gambar yang tidak ada di inventaris repo.
 3. **Versi cache tersebar di dua tempat.** `index.html` memiliki query versi untuk script utama, sementara `assets/js/index.js` memiliki `APP_VERSION` untuk dynamic import modul. Perubahan aplikasi perlu memastikan keduanya terbarui agar browser tidak memakai bundle lama.
-4. **`schema.sql` bukan jalur migrasi yang aman.** File menyebut dirinya sebagai konteks saja; perubahan database sebaiknya dilakukan lewat migrasi SQL berurutan yang diuji, bukan dengan menjalankan snapshot ini langsung.
+4. **Snapshot skema bukan jalur migrasi yang aman.** File [schema.sql](database/schema.sql) menyebut dirinya sebagai konteks saja; perubahan database sebaiknya dilakukan lewat migrasi SQL berurutan yang diuji, bukan dengan menjalankan snapshot ini langsung.
 5. **Tidak ada pemeriksaan otomatis yang dikonfigurasi.** Belum ada cara standar di repo untuk menjalankan lint, test, atau validasi tautan/build.
 6. **Dokumen audit adalah snapshot bertanggal.** Temuan data, jumlah baris, konfigurasi, dan keadaan produksi di dokumen lama harus diverifikasi ulang sebelum dipakai untuk keputusan atau menjalankan perubahan.
 
@@ -91,7 +102,7 @@ Modul menggunakan tabel Supabase yang sesuai domain, antara lain `levels`, `sub_
 ### Prioritas 2 — Kualitas dan pemeliharaan
 
 - Tambahkan format/lint dan tes ringan tanpa mengubah situs statis menjadi proses build yang lebih rumit dari kebutuhan.
-- Lengkapi metadata kurikulum (`sub_level_id`, `order_index`, capaian, dan konten RPP) serta rapikan duplikasi/penamaan melalui perubahan data yang ditinjau admin. Detail temuan awal ada di evaluasi Kurikulum.
+- Lengkapi metadata kurikulum (`sub_level_id`, `order_index`, capaian, dan konten RPP) serta rapikan duplikasi/penamaan melalui perubahan data yang ditinjau admin. Detail temuan awal ada di [evaluasi Kurikulum](modules/EVALUASI-MODUL-KURIKULUM.md).
 - Tingkatkan aksesibilitas keyboard/ARIA untuk tab, accordion, modal, dan tabel panjang; pastikan tampilan responsif serta kontras memadai.
 - Pisahkan style per halaman secara bertahap dan hapus aset yang benar-benar tidak dipakai hanya setelah referensi silang diverifikasi.
 - Perbarui dokumentasi audit ketika kondisi kode atau database berubah, dan cantumkan tanggal pemeriksaan serta batasan sumber datanya.
