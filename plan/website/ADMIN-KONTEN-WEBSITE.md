@@ -90,7 +90,13 @@ Konten publik dipisah dari data pendaftar. Semua tabel memakai `is_published` + 
 | `landing_faqs` | Pertanyaan umum | `question`, `answer`, `order_index`, `is_published` |
 | `landing_testimonials` | Testimoni orang tua/siswa | `quote`, `author_name`, `rating`, `consent_obtained`, `is_published` |
 | `landing_partners` | Logo sekolah/mitra | `name`, `logo_url`, `order_index`, `is_published` |
+| `landing_hero_slides` | Foto hero slideshow landing page | `image_url` (Cloudinary), `alt_text`, `caption`, `order_index`, `consent_obtained`, `is_published` |
 | `leads` | Calon pendaftar (form konsultasi) | `name`, `phone`, `email`, `status`, `consent` |
+
+Slideshow hero berganti otomatis setiap 6 detik, berhenti saat pointer/fokus berada di area carousel,
+menyediakan kontrol jeda/navigasi manual, dan tidak otomatis berjalan bila `prefers-reduced-motion` aktif.
+Disarankan mengelola 2–3 foto landscape. Jika tidak ada foto terbit atau tabel belum tersedia, ilustrasi
+hero statis tetap menjadi fallback.
 
 ### 4.1 DDL usulan (DRAFT — jangan dijalankan langsung ke production)
 
@@ -219,6 +225,7 @@ alter table public.landing_programs     enable row level security;
 alter table public.landing_faqs         enable row level security;
 alter table public.landing_testimonials enable row level security;
 alter table public.landing_partners     enable row level security;
+alter table public.landing_hero_slides  enable row level security;
 alter table public.leads                enable row level security;
 
 -- --- Baca publik: hanya baris yang sudah dipublikasikan ---
@@ -228,6 +235,8 @@ create policy "faq baca published"        on public.landing_faqs
   for select using (is_published = true);
 create policy "testimoni baca published"  on public.landing_testimonials
   for select using (is_published = true and consent_obtained = true);
+create policy "hero baca published"       on public.landing_hero_slides
+  for select using (is_published = true);
 create policy "mitra baca published"      on public.landing_partners
   for select using (is_published = true);
 create policy "pengaturan baca publik"    on public.landing_settings
@@ -306,6 +315,7 @@ navigasi). Contoh baris data:
 | **FAQ** | List + Form | `question`, `answer`, `order_index`, `is_published` | wajib q&amp;a |
 | **Testimoni** | List + Form | `quote`, `author_name`, `author_role`, `rating (1–5)`, `avatar_url`, `is_minor`, `consent_obtained`, `order_index`, `is_published` | publish butuh `consent_obtained` |
 | **Mitra** | List + Form | `name`, `logo_url`, `website_url`, `order_index`, `is_published` | URL valid |
+| **Slideshow Hero** | List + Form | Upload foto, `alt_text`, `caption`, `order_index`, `consent_obtained`, `is_published` | foto landscape; URL Cloudinary; alt text wajib; izin wajib sebelum publish |
 | **Leads** | Tabel + Detail | `name`, `phone`, `email`, `message`, `status`, `created_at` | read-only isi; ubah `status` |
 
 ### 6.3 Alur publish (workflow)

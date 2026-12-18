@@ -9,7 +9,7 @@ select 'objek' as tipe, tablename as nama, 'tabel CMS' as kategori
 from pg_tables
 where schemaname = 'public'
   and tablename in ('landing_settings','landing_programs','landing_faqs',
-                    'landing_testimonials','landing_partners','leads');
+                    'landing_testimonials','landing_partners','landing_hero_slides','leads');
 
 -- 2) Apakah fungsi ber-namespace sudah ada? (idealnya KOSONG)
 select 'objek' as tipe, p.proname as nama, 'function' as kategori

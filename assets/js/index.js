@@ -7,6 +7,8 @@
 
 import { supabase, setRememberMe } from './config.js';
 import { escapeHtml } from './utils.js';
+// Terapkan aset branding global (favicon/logo/OG) dari tabel site_branding.
+import './branding.js';
 
 // --- 1. STATE MANAGEMENT ---
 let currentUser = null;
@@ -26,7 +28,7 @@ const STATIC_MENUS = [
 
 // Versi rilis statis untuk cache-busting modul.
 // Ganti angka ini HANYA saat rilis update agar browser bisa cache modul antar kunjungan.
-const APP_VERSION = '8.9';
+const APP_VERSION = '9.0';
 
 // --- 3. INISIALISASI ---
 document.addEventListener('DOMContentLoaded', async () => {

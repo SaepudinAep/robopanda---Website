@@ -47,6 +47,7 @@ BEGIN
      OR to_regclass('public.landing_faqs') IS NOT NULL
      OR to_regclass('public.landing_testimonials') IS NOT NULL
      OR to_regclass('public.landing_partners') IS NOT NULL
+     OR to_regclass('public.landing_hero_slides') IS NOT NULL
      OR to_regclass('public.leads') IS NOT NULL
      OR EXISTS (
        SELECT 1 FROM pg_namespace WHERE nspname = 'landing_cms_private'
@@ -185,6 +186,26 @@ CREATE TABLE public.landing_partners (
   published_by uuid REFERENCES auth.users(id)
 );
 
+CREATE TABLE public.landing_hero_slides (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  image_url    text NOT NULL
+               CHECK (image_url ~ '^https://res[.]cloudinary[.]com/[^[:space:]]+$'),
+  alt_text     text NOT NULL
+               CHECK (length(btrim(alt_text)) BETWEEN 1 AND 250),
+  caption      text
+               CHECK (caption IS NULL OR length(btrim(caption)) <= 160),
+  order_index  integer NOT NULL DEFAULT 0 CHECK (order_index >= 0),
+  consent_obtained boolean NOT NULL DEFAULT false,
+  is_published boolean NOT NULL DEFAULT false,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  updated_at   timestamptz NOT NULL DEFAULT now(),
+  updated_by   uuid REFERENCES auth.users(id),
+  published_at timestamptz,
+  published_by uuid REFERENCES auth.users(id),
+  CONSTRAINT landing_hero_slides_publish_requires_consent
+    CHECK (NOT is_published OR consent_obtained)
+);
+
 CREATE TABLE public.leads (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name        text NOT NULL CHECK (length(btrim(name)) BETWEEN 1 AND 160),
@@ -208,6 +229,8 @@ CREATE INDEX idx_landing_testimonials_public
   ON public.landing_testimonials (is_published, consent_obtained, order_index);
 CREATE INDEX idx_landing_partners_public
   ON public.landing_partners (is_published, order_index);
+CREATE INDEX idx_landing_hero_slides_public
+  ON public.landing_hero_slides (is_published, consent_obtained, order_index);
 CREATE INDEX idx_landing_leads_status_created
   ON public.leads (status, created_at DESC);
 
@@ -226,6 +249,9 @@ CREATE TRIGGER trg_landing_testimonials_updated
 CREATE TRIGGER trg_landing_partners_updated
   BEFORE UPDATE ON public.landing_partners
   FOR EACH ROW EXECUTE FUNCTION landing_cms_private.landing_set_updated_at();
+CREATE TRIGGER trg_landing_hero_slides_updated
+  BEFORE UPDATE ON public.landing_hero_slides
+  FOR EACH ROW EXECUTE FUNCTION landing_cms_private.landing_set_updated_at();
 CREATE TRIGGER trg_landing_leads_defaults
   BEFORE INSERT ON public.leads
   FOR EACH ROW EXECUTE FUNCTION landing_cms_private.leads_force_defaults();
@@ -235,6 +261,7 @@ ALTER TABLE public.landing_programs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.landing_faqs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.landing_testimonials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.landing_partners ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.landing_hero_slides ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY landing_settings_public_read
@@ -277,6 +304,14 @@ CREATE POLICY landing_partners_admin_manage
   USING ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin')
   WITH CHECK ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin');
 
+CREATE POLICY landing_hero_slides_public_read
+  ON public.landing_hero_slides FOR SELECT TO anon, authenticated
+  USING (is_published IS TRUE AND consent_obtained IS TRUE);
+CREATE POLICY landing_hero_slides_admin_manage
+  ON public.landing_hero_slides FOR ALL TO authenticated
+  USING ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin')
+  WITH CHECK ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin');
+
 CREATE POLICY leads_public_insert
   ON public.leads FOR INSERT TO anon, authenticated
   WITH CHECK (consent IS TRUE);
@@ -294,6 +329,7 @@ REVOKE ALL ON TABLE
   public.landing_faqs,
   public.landing_testimonials,
   public.landing_partners,
+  public.landing_hero_slides,
   public.leads
 FROM PUBLIC, anon, authenticated, service_role;
 
@@ -309,6 +345,8 @@ GRANT SELECT (id, quote, author_name, author_role, rating, avatar_url,
   ON public.landing_testimonials TO anon;
 GRANT SELECT (id, name, logo_url, website_url, order_index, is_published)
   ON public.landing_partners TO anon;
+GRANT SELECT (id, image_url, alt_text, caption, order_index, is_published)
+  ON public.landing_hero_slides TO anon;
 GRANT INSERT (name, phone, email, message, source, consent)
   ON public.leads TO anon, authenticated;
 
@@ -317,7 +355,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
   public.landing_programs,
   public.landing_faqs,
   public.landing_testimonials,
-  public.landing_partners
+  public.landing_partners,
+  public.landing_hero_slides
 TO authenticated;
 GRANT SELECT ON public.leads TO authenticated;
 GRANT UPDATE (status, handled_by, handled_at) ON public.leads TO authenticated;
@@ -328,6 +367,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
   public.landing_faqs,
   public.landing_testimonials,
   public.landing_partners,
+  public.landing_hero_slides,
   public.leads
 TO service_role;
 

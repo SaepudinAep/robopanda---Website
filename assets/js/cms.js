@@ -90,6 +90,12 @@ export async function getPartners() {
     return rows ?? FALLBACK.partners;
 }
 
+export async function getHeroSlides() {
+    const rows = await safeSelect('landing_hero_slides',
+        supabase.from('landing_hero_slides').select('id,image_url,alt_text,caption,order_index').eq('is_published', true).order('order_index', { ascending: true }));
+    return rows ?? [];
+}
+
 // Muat semua konten publik sekaligus (paralel).
 export async function getAllLandingContent() {
     const [settings, programs, faqs, testimonials, partners] = await Promise.all([
