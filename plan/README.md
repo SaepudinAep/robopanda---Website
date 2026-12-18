@@ -62,6 +62,7 @@ Penyaringan berdasarkan role di browser membantu mengatur tampilan, tetapi bukan
 | [`website/REVIEW-LANDING-PAGE.md`](website/REVIEW-LANDING-PAGE.md) | Review kondisi landing page serta rekomendasi pengembangannya. |
 | [`website/landing-proposal.html`](website/landing-proposal.html) | Prototipe landing page (contoh nyata) sesuai rekomendasi di atas. |
 | [`website/ADMIN-KONTEN-WEBSITE.md`](website/ADMIN-KONTEN-WEBSITE.md) | Persiapan/blueprint bagian Admin: model data, RLS, modul admin, dan integrasi landing page. |
+| [`database/migrations/`](database/migrations/README.md) | Migrasi SQL berurutan + rollback untuk tabel CMS landing page (usulan). |
 | [`website/RENCANA-AKSI-LANDING-PAGE.md`](website/RENCANA-AKSI-LANDING-PAGE.md) | Checklist keputusan dan urutan kerja untuk Anda, AI agent Website, dan AI agent Admin. |
 | [`_legacy/`](../_legacy/) | Arsip kode lama dan snapshot. Jangan jadikan sumber perubahan fitur aktif; lihat [catatan arsip](legacy/README.md). |
 | `explorer.html` | URL lama yang langsung mengalihkan pengguna ke `index.html`. |
