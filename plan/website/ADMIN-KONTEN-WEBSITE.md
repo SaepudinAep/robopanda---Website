@@ -261,3 +261,142 @@ create policy "staf update lead" on public.leads
 5. **`current_user_role()` SECURITY DEFINER** harus `search_path` tetap (sudah diset) agar aman.
 
 
+---
+
+## 6. Struktur modul Admin (spesifikasi)
+
+### 6.1 Registrasi menu
+
+Daftarkan modul lewat mekanisme menu yang sudah ada (bukan `menu-manager` yang mengatur
+navigasi). Contoh baris data:
+
+- `menu_categories`: `title = 'Konten Website'`, `category_key = 'konten-website'`,
+  `target_app = 'admin'`, `is_active = true`.
+- `app_menus`: `title = 'Konten Website'`, `route = 'konten-website'`,
+  `icon_class = 'fa-solid fa-globe'`, `category = <id kategori di atas>`,
+  `allowed_roles = {super_admin}`, `order_index`, `is_active = true`.
+
+### 6.2 Tab & field form
+
+| Tab | Aksi | Field utama | Validasi |
+|---|---|---|---|
+| **Pengaturan Halaman** | Edit (key-value) | `hero_headline`, `hero_subheadline`, `cta_primary_label`, `cta_primary_url`, `whatsapp_number`, `contact_email`, `seo_title`, `seo_description`, `og_image_url` | wajib: headline, WA; URL valid; panjang ≤ batas |
+| **Program** | List + Form | `name`, `age_range`, `description`, `highlights[]`, `emoji`, `level_id`, `order_index`, `is_published` | `name` unik per level; urutan angka |
+| **FAQ** | List + Form | `question`, `answer`, `order_index`, `is_published` | wajib q&amp;a |
+| **Testimoni** | List + Form | `quote`, `author_name`, `author_role`, `rating (1–5)`, `avatar_url`, `is_minor`, `consent_obtained`, `order_index`, `is_published` | publish butuh `consent_obtained` |
+| **Mitra** | List + Form | `name`, `logo_url`, `website_url`, `order_index`, `is_published` | URL valid |
+| **Leads** | Tabel + Detail | `name`, `phone`, `email`, `message`, `status`, `created_at` | read-only isi; ubah `status` |
+
+### 6.3 Alur publish (workflow)
+
+```
+[Isi/Edit form] → Simpan DRAFT (is_published = false)
+      → Pratinjau (render landing dengan data draft)
+      → Publikasikan (is_published = true; published_at/by diisi)
+      → Tampil di landing (publik)
+      ↺ Unpublish kapan saja (kembali ke draft)
+```
+
+### 6.4 Aturan implementasi
+
+- **Pratinjau sebelum publikasi** wajib ada (render komponen landing dengan data draft).
+- **Validasi di server & klien** (RLS + `check` constraint + validasi form).
+- **Audit**: isi `updated_by`/`updated_at` setiap simpan; `published_by`/`published_at` saat
+  publish. Bila perlu jejak lengkap, tulis ke `activity_logs` (tabel sudah ada).
+- **Soft delete** bila ragu (tambah `is_deleted boolean`), jangan hard-delete konten yang tayang.
+- Batasi akses form ke `super_admin` (RLS + guard UI).
+
+---
+
+## 7. Integrasi landing page (baca published-only + fallback)
+
+Landing page **tidak** mengimpor draft. Pola yang disarankan: satu modul pembaca bersama
+`assets/js/cms.js` yang mengembalikan **fallback statis** bila Supabase gagal atau data kosong.
+
+### 7.1 Kode pembaca (usulan, siap pakai)
+
+```js
+// assets/js/cms.js — pembaca konten landing (published-only + fallback)
+import { supabase } from './config.js';
+
+// Fallback statis (tetap tampil walau DB gagal) — isi sesuai brand.
+export const FALLBACK = {
+  settings: {
+    hero_headline: 'Tempat Anak Belajar Merakit Robot & Berpikir Kreatif',
+    hero_subheadline: 'Kelas robotik interaktif untuk usia 5–15 tahun.',
+    cta_primary_label: 'Coba Kelas Gratis',
+    cta_primary_url: 'https://wa.me/6281234567890',
+    whatsapp_number: '6281234567890',
+    contact_email: 'halo@robopanda.id',
+  },
+  programs: [], faqs: [], testimonials: [], partners: [],
+};
+
+async function safeSelect(table, query) {
+  try {
+    const { data, error } = await query;
+    if (error) throw error;
+    return data ?? [];
+  } catch (e) {
+    console.warn(`[cms] gagal memuat ${table}:`, e?.message || e);
+    return null; // null = sinyal fallback
+  }
+}
+
+export async function getSettings() {
+  const rows = await safeSelect('landing_settings',
+    supabase.from('landing_settings').select('key,value'));
+  if (!rows) return FALLBACK.settings;
+  return { ...FALLBACK.settings, ...Object.fromEntries(rows.map(r => [r.key, r.value])) };
+}
+
+export async function getPrograms() {
+  const rows = await safeSelect('landing_programs',
+    supabase.from('landing_programs').select('*').eq('is_published', true).order('order_index'));
+  return rows ?? FALLBACK.programs;
+}
+
+export async function getFaqs() {
+  const rows = await safeSelect('landing_faqs',
+    supabase.from('landing_faqs').select('*').eq('is_published', true).order('order_index'));
+  return rows ?? FALLBACK.faqs;
+}
+
+export async function getTestimonials() {
+  const rows = await safeSelect('landing_testimonials',
+    supabase.from('landing_testimonials').select('*')
+      .eq('is_published', true).eq('consent_obtained', true).order('order_index'));
+  return rows ?? FALLBACK.testimonials;
+}
+
+export async function getPartners() {
+  const rows = await safeSelect('landing_partners',
+    supabase.from('landing_partners').select('*').eq('is_published', true).order('order_index'));
+  return rows ?? FALLBACK.partners;
+}
+
+// Kirim lead (form konsultasi) — hanya insert, wajib consent.
+export async function submitLead(payload) {
+  const { error } = await supabase.from('leads').insert({
+    name: payload.name,
+    phone: payload.phone,
+    email: payload.email,
+    message: payload.message,
+    source: 'landing',
+    consent: true,
+  });
+  if (error) throw error;
+  return true;
+}
+```
+
+### 7.2 Prinsip integrasi
+
+- **Published-only**: semua query memakai `.eq('is_published', true)` (testimoni + `consent_obtained`).
+- **Fallback**: bila `error`/kosong → pakai `FALLBACK`; landing tetap tampil & SEO tidak kosong.
+- **Jangan render `innerHTML` tanpa escape**: pakai `escapeHtml` (`assets/js/utils.js`) untuk
+  teks dari DB.
+- **Status error jelas**: tampilkan pesan halus (bukan halaman kosong) bila data gagal dimuat.
+- **Lazy-load gambar** galeri/mitra (`loading="lazy"`) + optimasi Cloudinary (`f_auto,q_auto`).
+
+
