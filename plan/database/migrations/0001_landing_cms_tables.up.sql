@@ -1,0 +1,140 @@
+-- =====================================================================
+-- 0001_landing_cms_tables.up.sql
+-- Landing Page CMS: tabel konten publik + leads + helper function/trigger.
+-- Status: USULAN (belum diterapkan). Uji di project non-production dulu.
+-- Bergantung pada: public.levels, public.user_profiles, auth.users (sudah ada).
+-- =====================================================================
+
+-- Helper: ambil role user aktif (dipakai policy RLS di 0002).
+create or replace function public.current_user_role()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select role::text from public.user_profiles where id = auth.uid();
+$$;
+
+-- Helper: auto-update kolom updated_at.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+-- 1) Pengaturan halaman (key-value)
+create table if not exists public.landing_settings (
+  id          uuid primary key default gen_random_uuid(),
+  key         text not null unique,
+  value       text,
+  updated_at  timestamptz not null default now(),
+  updated_by  uuid references auth.users(id)
+);
+
+-- 2) Program / jenjang
+create table if not exists public.landing_programs (
+  id           uuid primary key default gen_random_uuid(),
+  level_id     uuid references public.levels(id),
+  name         text not null,
+  age_range    text,
+  description  text,
+  highlights   text[] default '{}',
+  emoji        text,
+  order_index  integer not null default 0,
+  is_published boolean not null default false,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  updated_by   uuid references auth.users(id),
+  published_at timestamptz,
+  published_by uuid references auth.users(id)
+);
+
+-- 3) FAQ
+create table if not exists public.landing_faqs (
+  id           uuid primary key default gen_random_uuid(),
+  question     text not null,
+  answer       text not null,
+  order_index  integer not null default 0,
+  is_published boolean not null default false,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  updated_by   uuid references auth.users(id),
+  published_at timestamptz,
+  published_by uuid references auth.users(id)
+);
+
+-- 4) Testimoni (perhatikan privasi data anak)
+create table if not exists public.landing_testimonials (
+  id                uuid primary key default gen_random_uuid(),
+  quote             text not null,
+  author_name       text not null,
+  author_role       text,
+  rating            integer check (rating between 1 and 5),
+  avatar_url        text,
+  is_minor          boolean not null default false,
+  consent_obtained  boolean not null default false,
+  order_index       integer not null default 0,
+  is_published      boolean not null default false,
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now(),
+  updated_by        uuid references auth.users(id),
+  published_at      timestamptz,
+  published_by      uuid references auth.users(id)
+);
+
+-- 5) Mitra / logo sekolah
+create table if not exists public.landing_partners (
+  id           uuid primary key default gen_random_uuid(),
+  name         text not null,
+  logo_url     text,
+  website_url  text,
+  order_index  integer not null default 0,
+  is_published boolean not null default false,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+-- 6) Leads (calon pendaftar) — terpisah dari konten publik
+create table if not exists public.leads (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null,
+  phone       text,
+  email       text,
+  message     text,
+  source      text default 'landing',
+  status      text not null default 'baru' check (status in ('baru','dihubungi','selesai','batal')),
+  consent     boolean not null default false,
+  user_agent  text,
+  created_at  timestamptz not null default now(),
+  handled_by  uuid references auth.users(id),
+  handled_at  timestamptz
+);
+
+-- Index untuk pola baca landing (published + urutan)
+create index if not exists idx_landing_programs_pub on public.landing_programs (is_published, order_index);
+create index if not exists idx_landing_faqs_pub     on public.landing_faqs (is_published, order_index);
+create index if not exists idx_landing_testi_pub    on public.landing_testimonials (is_published, order_index);
+create index if not exists idx_landing_partners_pub on public.landing_partners (is_published, order_index);
+create index if not exists idx_leads_status          on public.leads (status, created_at desc);
+
+-- Trigger auto-update updated_at (idempoten)
+drop trigger if exists trg_landing_settings_updated on public.landing_settings;
+create trigger trg_landing_settings_updated before update on public.landing_settings
+  for each row execute function public.set_updated_at();
+drop trigger if exists trg_landing_programs_updated on public.landing_programs;
+create trigger trg_landing_programs_updated before update on public.landing_programs
+  for each row execute function public.set_updated_at();
+drop trigger if exists trg_landing_faqs_updated on public.landing_faqs;
+create trigger trg_landing_faqs_updated before update on public.landing_faqs
+  for each row execute function public.set_updated_at();
+drop trigger if exists trg_landing_testi_updated on public.landing_testimonials;
+create trigger trg_landing_testi_updated before update on public.landing_testimonials
+  for each row execute function public.set_updated_at();
+drop trigger if exists trg_landing_partners_updated on public.landing_partners;
+create trigger trg_landing_partners_updated before update on public.landing_partners
+  for each row execute function public.set_updated_at();

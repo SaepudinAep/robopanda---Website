@@ -38,6 +38,27 @@ sekaligus menjaga keamanan data. Hasil akhir yang diinginkan:
 - Implementasi kode modul di repo Admin (dilakukan di repo tersebut setelah field disepakati).
 - Sinkronisasi data lama (migrasi isi) — dibahas terpisah setelah skema final.
 
+### 2.1 Kepatuhan terhadap Rencana Aksi (Tahap 4)
+
+Dokumen ini adalah deliverable **Tahap 4 — "Tugas Admin terpisah"** dari
+[`RENCANA-AKSI-LANDING-PAGE.md`](RENCANA-AKSI-LANDING-PAGE.md). Pemetaan tanggung jawab:
+
+| Poin Rencana Aksi (Tahap 4) | Dipenuhi di |
+|---|---|
+| 1. Menilai modul & skema yang ada sebelum menambah struktur | §4 — dipetakan ke `levels`, `gallery_contents`, `menu_categories`, `app_menus` yang **sudah ada** |
+| 2. CMS minimum (validasi, urutan, draft/published, pratinjau) | §4 (field) + §6 (form & workflow) |
+| 3. Pisahkan konten publik dari `leads`; landing tak baca lead/draft | §4, §5, §7 |
+| 4. RLS/grants akses publik & role Admin | §5 |
+| 5. Tidak kirim API secret/service-role ke browser | §5.3 |
+| 6. Migrasi dapat ditinjau + cara uji/rollback | §4, §8 |
+| 7. Tidak mengubah repo Website (kecuali diminta integrasi) | Dokumen ini **hanya usulan**; kode modul dikerjakan di **repo Admin** |
+
+> **Batas kerja:** persiapan ini **tidak** mengubah `index.html`/modul aplikasi Website. Integrasi
+> lintas-repo (Website membaca CMS) baru dilakukan di **Tahap 5** setelah field & RLS disepakati.
+> Pratinjau landing tetap di folder terpisah `landing-preview/` sesuai Rencana Aksi.
+
+---
+
 ## 3. Peran & hak akses
 
 Role yang sudah ada di `user_profiles.role` (lihat `plan/database/schema.sql` dan
