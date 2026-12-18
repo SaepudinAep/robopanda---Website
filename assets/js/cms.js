@@ -4,7 +4,8 @@
  * Pembaca konten landing page (published-only + fallback statis).
  *
  * Prinsip:
- *  - Hanya membaca baris `is_published = true` (+ `consent_obtained` untuk testimoni).
+ *  - Hanya membaca setting `is_public = true` dan konten `is_published = true`
+ *    (+ `consent_obtained` untuk testimoni).
  *  - Bila Supabase gagal/kosong, kembalikan FALLBACK statis agar halaman tetap tampil.
  *  - JANGAN membaca tabel `leads` dari halaman publik.
  *  - Selalu escape teks (escapeHtml di utils.js) sebelum render ke innerHTML.
@@ -59,7 +60,8 @@ async function safeSelect(table, query) {
 }
 
 export async function getSettings() {
-    const rows = await safeSelect('landing_settings', supabase.from('landing_settings').select('key,value'));
+    const rows = await safeSelect('landing_settings',
+        supabase.from('landing_settings').select('key,value').eq('is_public', true));
     if (!rows) return { ...FALLBACK.settings };
     return { ...FALLBACK.settings, ...Object.fromEntries(rows.map((r) => [r.key, r.value])) };
 }

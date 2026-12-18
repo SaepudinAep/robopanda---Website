@@ -1,0 +1,4 @@
+﻿bytes=15083
+revoke_all_roles=2
+select_id_role=1
+commit=1

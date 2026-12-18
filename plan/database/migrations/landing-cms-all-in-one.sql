@@ -1,248 +1,345 @@
--- =====================================================================
--- LANDING PAGE CMS — MIGRASI GABUNGAN (ALL-IN-ONE) — HARDENED v2
--- Tempel SEKALI di Supabase SQL Editor. Idempoten & 1 transaksi (atomic).
--- ---------------------------------------------------------------------
--- PERUBAHAN KEAMANAN v2:
---  (1) Guard user_profiles: INSERT dipaksa role=student (client) + UPDATE blok role.
---  (2) Helper RLS di schema privat app_private, search_path='', EXECUTE dibatasi.
---  (3) landing_settings.is_public default FALSE (publik hanya bila disengaja).
---  (4) GRANT eksplisit: anon (kolom publik) + authenticated (CRUD konten, leads).
---  (5) Policy admin dibatasi TO authenticated.
---  (6) leads_force_defaults hanya memaksa untuk client (service_role bebas).
--- ---------------------------------------------------------------------
--- CATATAN: perubahan role user HANYA lewat service_role (Edge Function/SQL Editor).
--- =====================================================================
+-- Robopanda Landing CMS — one-time Supabase SQL Editor script
+-- Status: proposed; review and test in a non-production project first.
+--
+-- Run this file only when none of the CMS tables/functions below already exist.
+-- It is transactional: any error aborts the whole migration.
+-- Do not combine it with the older 0001/0002 split migration files.
+-- Keep landing_cms_private out of Supabase's Data API exposed schemas.
+--
+-- This migration does not change grants, policies, or triggers on user_profiles.
+-- Admin user and role management must continue using its existing access rules.
 
-begin;
+BEGIN;
 
--- (1) ===== PRASYARAT: cegah eskalasi role (INSERT + UPDATE) =====
-create or replace function public.guard_user_profiles_role()
-returns trigger language plpgsql security definer set search_path = ''
-as $$
-begin
-  if coalesce(auth.role(), '') in ('authenticated', 'anon') then
-    if tg_op = 'INSERT' then
-      new.role := 'student';
-    elsif tg_op = 'UPDATE' then
-      if new.role is distinct from old.role then
-        raise exception 'Perubahan kolom role hanya boleh lewat service_role (server-side).';
-      end if;
-    end if;
-  end if;
-  return new;
-end;
-$$;
+DO $preflight$
+BEGIN
+  IF to_regclass('public.levels') IS NULL
+     OR to_regclass('public.user_profiles') IS NULL THEN
+    RAISE EXCEPTION
+      'CMS migration stopped: public.levels and public.user_profiles must exist';
+  END IF;
 
-drop trigger if exists trg_guard_user_profiles_role on public.user_profiles;
-create trigger trg_guard_user_profiles_role
-  before insert or update on public.user_profiles
-  for each row execute function public.guard_user_profiles_role();
+  IF NOT EXISTS (
+       SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'levels'
+         AND column_name = 'id' AND data_type = 'uuid'
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'user_profiles'
+         AND column_name = 'id' AND data_type = 'uuid'
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'user_profiles' AND column_name = 'role'
+     )
+     OR NOT EXISTS (
+       SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'user_profiles'
+         AND column_name = 'is_active' AND data_type = 'boolean'
+     ) THEN
+    RAISE EXCEPTION
+      'CMS migration stopped: expected UUID ids, role, and boolean is_active columns are missing';
+  END IF;
 
--- (2) ===== SCHEMA PRIVAT + HELPER (search_path ketat) =====
-create schema if not exists app_private;
+  IF to_regclass('public.landing_settings') IS NOT NULL
+     OR to_regclass('public.landing_programs') IS NOT NULL
+     OR to_regclass('public.landing_faqs') IS NOT NULL
+     OR to_regclass('public.landing_testimonials') IS NOT NULL
+     OR to_regclass('public.landing_partners') IS NOT NULL
+     OR to_regclass('public.leads') IS NOT NULL
+     OR EXISTS (
+       SELECT 1 FROM pg_namespace WHERE nspname = 'landing_cms_private'
+     ) THEN
+    RAISE EXCEPTION
+      'CMS migration stopped: CMS objects already exist; inspect the database instead of rerunning or mixing migrations';
+  END IF;
 
-create or replace function app_private.landing_current_user_role()
-returns text language sql stable security definer set search_path = ''
-as $$
-  select role::text from public.user_profiles where id = auth.uid();
-$$;
+  IF to_regprocedure('public.landing_current_user_role()') IS NOT NULL
+     OR to_regprocedure('public.landing_set_updated_at()') IS NOT NULL
+     OR to_regprocedure('public.leads_force_defaults()') IS NOT NULL
+     OR to_regprocedure('public.guard_user_profiles_role()') IS NOT NULL
+     OR to_regprocedure('app_private.landing_current_user_role()') IS NOT NULL
+     OR to_regprocedure('app_private.landing_set_updated_at()') IS NOT NULL THEN
+    RAISE EXCEPTION
+      'CMS migration stopped: legacy CMS helper functions exist; inspect before proceeding';
+  END IF;
+END;
+$preflight$;
 
-create or replace function app_private.landing_set_updated_at()
-returns trigger language plpgsql set search_path = ''
-as $$
-begin
-  new.updated_at := now();
-  return new;
-end;
-$$;
+CREATE SCHEMA landing_cms_private;
+REVOKE ALL ON SCHEMA landing_cms_private FROM PUBLIC, anon, authenticated, service_role;
+GRANT USAGE ON SCHEMA landing_cms_private TO anon, authenticated, service_role;
 
-grant usage on schema app_private to anon, authenticated;
-revoke execute on function app_private.landing_current_user_role() from public;
-grant execute on function app_private.landing_current_user_role() to authenticated, service_role;
-revoke execute on function app_private.landing_set_updated_at() from public;
-grant execute on function app_private.landing_set_updated_at() to authenticated, service_role;
--- (3) ===== TABEL KONTEN PUBLIK + LEADS =====
-create table if not exists public.landing_settings (
-  id          uuid primary key default gen_random_uuid(),
-  key         text not null unique,
+CREATE FUNCTION landing_cms_private.landing_current_user_role()
+RETURNS text
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT up.role::text
+  FROM public.user_profiles AS up
+  WHERE up.id = auth.uid()
+    AND up.is_active IS TRUE;
+$function$;
+
+CREATE FUNCTION landing_cms_private.landing_set_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $function$
+BEGIN
+  NEW.updated_at := pg_catalog.now();
+  RETURN NEW;
+END;
+$function$;
+
+CREATE FUNCTION landing_cms_private.leads_force_defaults()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $function$
+BEGIN
+  IF auth.role() IN ('anon', 'authenticated') THEN
+    NEW.source := 'landing';
+    NEW.status := 'baru';
+    NEW.handled_by := NULL;
+    NEW.handled_at := NULL;
+    NEW.created_at := pg_catalog.now();
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE TABLE public.landing_settings (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  key         text NOT NULL UNIQUE,
   value       text,
-  is_public   boolean not null default false,
-  updated_at  timestamptz not null default now(),
-  updated_by  uuid references auth.users(id)
+  is_public   boolean NOT NULL DEFAULT false,
+  updated_at  timestamptz NOT NULL DEFAULT now(),
+  updated_by  uuid REFERENCES auth.users(id)
 );
 
-create table if not exists public.landing_programs (
-  id           uuid primary key default gen_random_uuid(),
-  level_id     uuid references public.levels(id),
-  name         text not null,
+CREATE TABLE public.landing_programs (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  level_id     uuid REFERENCES public.levels(id),
+  name         text NOT NULL,
   age_range    text,
   description  text,
-  highlights   text[] default '{}',
+  highlights   text[] NOT NULL DEFAULT '{}',
   emoji        text,
-  order_index  integer not null default 0,
-  is_published boolean not null default false,
-  created_at   timestamptz not null default now(),
-  updated_at   timestamptz not null default now(),
-  updated_by   uuid references auth.users(id),
+  order_index  integer NOT NULL DEFAULT 0,
+  is_published boolean NOT NULL DEFAULT false,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  updated_at   timestamptz NOT NULL DEFAULT now(),
+  updated_by   uuid REFERENCES auth.users(id),
   published_at timestamptz,
-  published_by uuid references auth.users(id)
+  published_by uuid REFERENCES auth.users(id)
 );
 
-create table if not exists public.landing_faqs (
-  id           uuid primary key default gen_random_uuid(),
-  question     text not null,
-  answer       text not null,
-  order_index  integer not null default 0,
-  is_published boolean not null default false,
-  created_at   timestamptz not null default now(),
-  updated_at   timestamptz not null default now(),
-  updated_by   uuid references auth.users(id),
+CREATE TABLE public.landing_faqs (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  question     text NOT NULL,
+  answer       text NOT NULL,
+  order_index  integer NOT NULL DEFAULT 0,
+  is_published boolean NOT NULL DEFAULT false,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  updated_at   timestamptz NOT NULL DEFAULT now(),
+  updated_by   uuid REFERENCES auth.users(id),
   published_at timestamptz,
-  published_by uuid references auth.users(id)
+  published_by uuid REFERENCES auth.users(id)
 );
 
-create table if not exists public.landing_testimonials (
-  id                uuid primary key default gen_random_uuid(),
-  quote             text not null,
-  author_name       text not null,
+CREATE TABLE public.landing_testimonials (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  quote             text NOT NULL,
+  author_name       text NOT NULL,
   author_role       text,
-  rating            integer check (rating between 1 and 5),
+  rating            integer CHECK (rating BETWEEN 1 AND 5),
   avatar_url        text,
-  is_minor          boolean not null default false,
-  consent_obtained  boolean not null default false,
-  order_index       integer not null default 0,
-  is_published      boolean not null default false,
-  created_at        timestamptz not null default now(),
-  updated_at        timestamptz not null default now(),
-  updated_by        uuid references auth.users(id),
+  is_minor          boolean NOT NULL DEFAULT false,
+  consent_obtained  boolean NOT NULL DEFAULT false,
+  order_index       integer NOT NULL DEFAULT 0,
+  is_published      boolean NOT NULL DEFAULT false,
+  created_at        timestamptz NOT NULL DEFAULT now(),
+  updated_at        timestamptz NOT NULL DEFAULT now(),
+  updated_by        uuid REFERENCES auth.users(id),
   published_at      timestamptz,
-  published_by      uuid references auth.users(id)
+  published_by      uuid REFERENCES auth.users(id)
 );
 
-create table if not exists public.landing_partners (
-  id           uuid primary key default gen_random_uuid(),
-  name         text not null,
+CREATE TABLE public.landing_partners (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name         text NOT NULL,
   logo_url     text,
   website_url  text,
-  order_index  integer not null default 0,
-  is_published boolean not null default false,
-  created_at   timestamptz not null default now(),
-  updated_at   timestamptz not null default now()
+  order_index  integer NOT NULL DEFAULT 0,
+  is_published boolean NOT NULL DEFAULT false,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  updated_at   timestamptz NOT NULL DEFAULT now(),
+  updated_by   uuid REFERENCES auth.users(id),
+  published_at timestamptz,
+  published_by uuid REFERENCES auth.users(id)
 );
 
-create table if not exists public.leads (
-  id          uuid primary key default gen_random_uuid(),
-  name        text not null,
+CREATE TABLE public.leads (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name        text NOT NULL CHECK (length(btrim(name)) BETWEEN 1 AND 160),
   phone       text,
   email       text,
   message     text,
-  source      text default 'landing',
-  status      text not null default 'baru' check (status in ('baru','dihubungi','selesai','batal')),
-  consent     boolean not null default false,
-  user_agent  text,
-  created_at  timestamptz not null default now(),
-  handled_by  uuid references auth.users(id),
+  source      text NOT NULL DEFAULT 'landing',
+  status      text NOT NULL DEFAULT 'baru'
+              CHECK (status IN ('baru', 'dihubungi', 'selesai', 'batal')),
+  consent     boolean NOT NULL DEFAULT false,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  handled_by  uuid REFERENCES auth.users(id),
   handled_at  timestamptz
 );
 
--- (4) ===== INDEX =====
-create index if not exists idx_landing_programs_pub on public.landing_programs (is_published, order_index);
-create index if not exists idx_landing_faqs_pub     on public.landing_faqs (is_published, order_index);
-create index if not exists idx_landing_testi_pub    on public.landing_testimonials (is_published, order_index);
-create index if not exists idx_landing_partners_pub on public.landing_partners (is_published, order_index);
-create index if not exists idx_leads_status          on public.leads (status, created_at desc);
--- (5) ===== TRIGGER updated_at (via app_private) =====
-drop trigger if exists trg_landing_settings_updated on public.landing_settings;
-create trigger trg_landing_settings_updated before update on public.landing_settings
-  for each row execute function app_private.landing_set_updated_at();
-drop trigger if exists trg_landing_programs_updated on public.landing_programs;
-create trigger trg_landing_programs_updated before update on public.landing_programs
-  for each row execute function app_private.landing_set_updated_at();
-drop trigger if exists trg_landing_faqs_updated on public.landing_faqs;
-create trigger trg_landing_faqs_updated before update on public.landing_faqs
-  for each row execute function app_private.landing_set_updated_at();
-drop trigger if exists trg_landing_testi_updated on public.landing_testimonials;
-create trigger trg_landing_testi_updated before update on public.landing_testimonials
-  for each row execute function app_private.landing_set_updated_at();
-drop trigger if exists trg_landing_partners_updated on public.landing_partners;
-create trigger trg_landing_partners_updated before update on public.landing_partners
-  for each row execute function app_private.landing_set_updated_at();
+CREATE INDEX idx_landing_programs_public
+  ON public.landing_programs (is_published, order_index);
+CREATE INDEX idx_landing_faqs_public
+  ON public.landing_faqs (is_published, order_index);
+CREATE INDEX idx_landing_testimonials_public
+  ON public.landing_testimonials (is_published, consent_obtained, order_index);
+CREATE INDEX idx_landing_partners_public
+  ON public.landing_partners (is_published, order_index);
+CREATE INDEX idx_landing_leads_status_created
+  ON public.leads (status, created_at DESC);
 
--- (5b) ===== TRIGGER leads: paksa nilai server-controlled (client saja) =====
-create or replace function public.leads_force_defaults()
-returns trigger language plpgsql set search_path = '' as $$
-begin
-  if coalesce(auth.role(), '') in ('authenticated', 'anon') then
-    new.status := 'baru';
-    new.handled_by := null;
-    new.handled_at := null;
-  end if;
-  if new.created_at is null then new.created_at := now(); end if;
-  if new.source   is null then new.source := 'landing'; end if;
-  return new;
-end;
-$$;
+CREATE TRIGGER trg_landing_settings_updated
+  BEFORE UPDATE ON public.landing_settings
+  FOR EACH ROW EXECUTE FUNCTION landing_cms_private.landing_set_updated_at();
+CREATE TRIGGER trg_landing_programs_updated
+  BEFORE UPDATE ON public.landing_programs
+  FOR EACH ROW EXECUTE FUNCTION landing_cms_private.landing_set_updated_at();
+CREATE TRIGGER trg_landing_faqs_updated
+  BEFORE UPDATE ON public.landing_faqs
+  FOR EACH ROW EXECUTE FUNCTION landing_cms_private.landing_set_updated_at();
+CREATE TRIGGER trg_landing_testimonials_updated
+  BEFORE UPDATE ON public.landing_testimonials
+  FOR EACH ROW EXECUTE FUNCTION landing_cms_private.landing_set_updated_at();
+CREATE TRIGGER trg_landing_partners_updated
+  BEFORE UPDATE ON public.landing_partners
+  FOR EACH ROW EXECUTE FUNCTION landing_cms_private.landing_set_updated_at();
+CREATE TRIGGER trg_landing_leads_defaults
+  BEFORE INSERT ON public.leads
+  FOR EACH ROW EXECUTE FUNCTION landing_cms_private.leads_force_defaults();
 
-drop trigger if exists trg_leads_force_defaults on public.leads;
-create trigger trg_leads_force_defaults before insert on public.leads
-  for each row execute function public.leads_force_defaults();
+ALTER TABLE public.landing_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.landing_programs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.landing_faqs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.landing_testimonials ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.landing_partners ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.leads ENABLE ROW LEVEL SECURITY;
 
--- (6) ===== RLS ENABLE =====
-alter table public.landing_settings     enable row level security;
-alter table public.landing_programs     enable row level security;
-alter table public.landing_faqs         enable row level security;
-alter table public.landing_testimonials enable row level security;
-alter table public.landing_partners     enable row level security;
-alter table public.leads                enable row level security;
+CREATE POLICY landing_settings_public_read
+  ON public.landing_settings FOR SELECT TO anon, authenticated
+  USING (is_public IS TRUE);
+CREATE POLICY landing_settings_admin_manage
+  ON public.landing_settings FOR ALL TO authenticated
+  USING ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin')
+  WITH CHECK ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin');
 
--- (7) ===== POLICY: baca publik (published) — anon & authenticated =====
-drop policy if exists program_baca_published on public.landing_programs;
-create policy program_baca_published on public.landing_programs for select to anon, authenticated using (is_published = true);
-drop policy if exists faq_baca_published on public.landing_faqs;
-create policy faq_baca_published on public.landing_faqs for select to anon, authenticated using (is_published = true);
-drop policy if exists testimoni_baca_published on public.landing_testimonials;
-create policy testimoni_baca_published on public.landing_testimonials for select to anon, authenticated using (is_published = true and consent_obtained = true);
-drop policy if exists mitra_baca_published on public.landing_partners;
-create policy mitra_baca_published on public.landing_partners for select to anon, authenticated using (is_published = true);
-drop policy if exists pengaturan_baca_publik on public.landing_settings;
-create policy pengaturan_baca_publik on public.landing_settings for select to anon, authenticated using (is_public = true);
+CREATE POLICY landing_programs_public_read
+  ON public.landing_programs FOR SELECT TO anon, authenticated
+  USING (is_published IS TRUE);
+CREATE POLICY landing_programs_admin_manage
+  ON public.landing_programs FOR ALL TO authenticated
+  USING ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin')
+  WITH CHECK ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin');
 
--- (7b) ===== POLICY: super_admin kelola penuh — TO authenticated =====
-drop policy if exists program_kelola_admin on public.landing_programs;
-create policy program_kelola_admin on public.landing_programs for all to authenticated using (app_private.landing_current_user_role() = 'super_admin') with check (app_private.landing_current_user_role() = 'super_admin');
-drop policy if exists faq_kelola_admin on public.landing_faqs;
-create policy faq_kelola_admin on public.landing_faqs for all to authenticated using (app_private.landing_current_user_role() = 'super_admin') with check (app_private.landing_current_user_role() = 'super_admin');
-drop policy if exists testimoni_kelola_admin on public.landing_testimonials;
-create policy testimoni_kelola_admin on public.landing_testimonials for all to authenticated using (app_private.landing_current_user_role() = 'super_admin') with check (app_private.landing_current_user_role() = 'super_admin');
-drop policy if exists mitra_kelola_admin on public.landing_partners;
-create policy mitra_kelola_admin on public.landing_partners for all to authenticated using (app_private.landing_current_user_role() = 'super_admin') with check (app_private.landing_current_user_role() = 'super_admin');
-drop policy if exists pengaturan_kelola_admin on public.landing_settings;
-create policy pengaturan_kelola_admin on public.landing_settings for all to authenticated using (app_private.landing_current_user_role() = 'super_admin') with check (app_private.landing_current_user_role() = 'super_admin');
+CREATE POLICY landing_faqs_public_read
+  ON public.landing_faqs FOR SELECT TO anon, authenticated
+  USING (is_published IS TRUE);
+CREATE POLICY landing_faqs_admin_manage
+  ON public.landing_faqs FOR ALL TO authenticated
+  USING ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin')
+  WITH CHECK ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin');
 
--- (7c) ===== POLICY: leads =====
-drop policy if exists publik_kirim_lead on public.leads;
-create policy publik_kirim_lead on public.leads for insert to anon, authenticated with check (consent = true);
-drop policy if exists staf_baca_lead on public.leads;
-create policy staf_baca_lead on public.leads for select to authenticated using (app_private.landing_current_user_role() in ('super_admin','pic'));
-drop policy if exists staf_update_lead on public.leads;
-create policy staf_update_lead on public.leads for update to authenticated using (app_private.landing_current_user_role() in ('super_admin','pic')) with check (app_private.landing_current_user_role() in ('super_admin','pic'));
--- (8) ===== GRANT MINIMUM EKSPLISIT =====
--- anon (publik): hanya baca KOLOM publik tabel konten (RLS batasi baris)
-revoke all on public.landing_programs, public.landing_faqs, public.landing_testimonials, public.landing_partners, public.landing_settings from anon;
-grant select (id, level_id, name, age_range, description, highlights, emoji, order_index) on public.landing_programs to anon;
-grant select (id, question, answer, order_index) on public.landing_faqs to anon;
-grant select (id, quote, author_name, author_role, rating, avatar_url) on public.landing_testimonials to anon;
-grant select (id, name, logo_url, website_url, order_index) on public.landing_partners to anon;
-grant select (key, value) on public.landing_settings to anon;
+CREATE POLICY landing_testimonials_public_read
+  ON public.landing_testimonials FOR SELECT TO anon, authenticated
+  USING (is_published IS TRUE AND consent_obtained IS TRUE);
+CREATE POLICY landing_testimonials_admin_manage
+  ON public.landing_testimonials FOR ALL TO authenticated
+  USING ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin')
+  WITH CHECK ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin');
 
--- anon: leads hanya INSERT kolom aman
-revoke all on public.leads from anon;
-grant insert (name, phone, email, message, source, consent) on public.leads to anon;
+CREATE POLICY landing_partners_public_read
+  ON public.landing_partners FOR SELECT TO anon, authenticated
+  USING (is_published IS TRUE);
+CREATE POLICY landing_partners_admin_manage
+  ON public.landing_partners FOR ALL TO authenticated
+  USING ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin')
+  WITH CHECK ((SELECT landing_cms_private.landing_current_user_role()) = 'super_admin');
 
--- authenticated (staf/admin): CRUD konten (RLS + policy super_admin yang membatasi) + leads
--- Catatan: authenticated membaca kolom internal (updated_by/published_by);
--- untuk menyembunyikannya dari pengguna login non-admin, pakai view + service_role (lihat catatan).
-grant select, insert, update, delete on public.landing_programs, public.landing_faqs, public.landing_testimonials, public.landing_partners, public.landing_settings to authenticated;
-grant insert, select, update on public.leads to authenticated;
+CREATE POLICY leads_public_insert
+  ON public.leads FOR INSERT TO anon, authenticated
+  WITH CHECK (consent IS TRUE);
+CREATE POLICY leads_staff_read
+  ON public.leads FOR SELECT TO authenticated
+  USING ((SELECT landing_cms_private.landing_current_user_role()) IN ('super_admin', 'pic'));
+CREATE POLICY leads_staff_update
+  ON public.leads FOR UPDATE TO authenticated
+  USING ((SELECT landing_cms_private.landing_current_user_role()) IN ('super_admin', 'pic'))
+  WITH CHECK ((SELECT landing_cms_private.landing_current_user_role()) IN ('super_admin', 'pic'));
 
-commit;
+REVOKE ALL ON TABLE
+  public.landing_settings,
+  public.landing_programs,
+  public.landing_faqs,
+  public.landing_testimonials,
+  public.landing_partners,
+  public.leads
+FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+
+GRANT SELECT (key, value, is_public) ON public.landing_settings TO anon;
+GRANT SELECT (id, level_id, name, age_range, description, highlights, emoji, order_index, is_published)
+  ON public.landing_programs TO anon;
+GRANT SELECT (id, question, answer, order_index, is_published)
+  ON public.landing_faqs TO anon;
+GRANT SELECT (id, quote, author_name, author_role, rating, avatar_url,
+              order_index, is_published, consent_obtained)
+  ON public.landing_testimonials TO anon;
+GRANT SELECT (id, name, logo_url, website_url, order_index, is_published)
+  ON public.landing_partners TO anon;
+GRANT INSERT (name, phone, email, message, source, consent)
+  ON public.leads TO anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+  public.landing_settings,
+  public.landing_programs,
+  public.landing_faqs,
+  public.landing_testimonials,
+  public.landing_partners
+TO authenticated;
+GRANT SELECT ON public.leads TO authenticated;
+GRANT UPDATE (status, handled_by, handled_at) ON public.leads TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+  public.landing_settings,
+  public.landing_programs,
+  public.landing_faqs,
+  public.landing_testimonials,
+  public.landing_partners,
+  public.leads
+TO service_role;
+
+REVOKE ALL ON FUNCTION landing_cms_private.landing_current_user_role()
+  FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION landing_cms_private.landing_current_user_role()
+  TO authenticated;
+REVOKE ALL ON FUNCTION landing_cms_private.landing_set_updated_at()
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION landing_cms_private.landing_set_updated_at()
+  TO authenticated, service_role;
+REVOKE ALL ON FUNCTION landing_cms_private.leads_force_defaults()
+  FROM PUBLIC, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION landing_cms_private.leads_force_defaults()
+  TO anon, authenticated, service_role;
+
+COMMIT;

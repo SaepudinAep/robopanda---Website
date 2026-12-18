@@ -62,6 +62,7 @@ Penyaringan berdasarkan role di browser membantu mengatur tampilan, tetapi bukan
 | [`database/schema.sql`](database/schema.sql) | Snapshot konteks struktur tabel. File ini sendiri memperingatkan bahwa urutan/constraint mungkin tidak valid untuk dijalankan sebagai SQL migrasi. |
 | [`modules/EVALUASI-MODUL-KURIKULUM.md`](modules/EVALUASI-MODUL-KURIKULUM.md) | Evaluasi dan usulan pengembangan modul Kurikulum. |
 | [`modules/EVALUASI-MODUL-REKAP-ABSENSI.md`](modules/EVALUASI-MODUL-REKAP-ABSENSI.md) | Audit modul Rekap Absensi, termasuk catatan implementasi dan risiko yang ditemukan saat audit. |
+| [`modules/PANDUAN-MEMBUAT-MATERI.md`](modules/PANDUAN-MEMBUAT-MATERI.md) | Panduan field, format RPP, dan contoh SQL untuk menambah materi sekolah/private sesuai cara kerja modul Kurikulum (read-only). |
 | [`database/LAPORAN-DATABASE-SUPABASE.md`](database/LAPORAN-DATABASE-SUPABASE.md) | Hasil studi database pada tanggal yang tercantum di dalam dokumen; angka dan statusnya bersifat snapshot. |
 | [`website/REVIEW-LANDING-PAGE.md`](website/REVIEW-LANDING-PAGE.md) | Review kondisi landing page serta rekomendasi pengembangannya. |
 | [`website/landing-proposal.html`](website/landing-proposal.html) | Prototipe landing page (contoh nyata) sesuai rekomendasi di atas. |

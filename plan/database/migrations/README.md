@@ -1,66 +1,55 @@
 # Migrasi Database — Landing Page CMS
 
-Folder ini berisi migrasi SQL **berurutan** untuk fitur pengelolaan konten landing page dari Admin.
-Lihat rancangan lengkap di [`../website/ADMIN-KONTEN-WEBSITE.md`](../website/ADMIN-KONTEN-WEBSITE.md).
+Dokumen ini menetapkan satu file CMS untuk ditinjau dan diuji di Supabase. Lihat rancangan fitur
+di [`../website/ADMIN-KONTEN-WEBSITE.md`](../website/ADMIN-KONTEN-WEBSITE.md).
 
-> Status: **USULAN**. Belum diterapkan ke database live. Tinjau, uji di project non-production,
-> lalu terapkan berurutan setelah field & alur persetujuan disepakati.
+## File yang digunakan
 
-## Daftar file
+Gunakan **hanya** [`landing-cms-all-in-one.sql`](./landing-cms-all-in-one.sql). File ini membuat tabel,
+helper, trigger, grants, dan RLS CMS dalam satu transaksi. Jalankan satu kali pada database yang belum
+memiliki objek CMS.
 
-| Urutan | File | Isi |
-|---|---|---|
-| 0 | `0000_preflight_check.sql` | **Read-only** — cek tabel/fungsi/dependency sebelum migrasi |
-| 1 | `0001_landing_cms_tables.up.sql` | Function ber-namespace + 6 tabel + index + trigger + **RLS ON** |
-| 2 | `0002_landing_cms_rls.up.sql` | Policy: publik baca published, super_admin kelola, leads insert-only |
+File `0001_landing_cms_tables.up.sql`, `0002_landing_cms_rls.up.sql`, serta pasangan `.down.sql`
+adalah rancangan migrasi terpisah yang lebih lama. **Jangan jalankan bersamaan atau setelah file
+all-in-one.** File all-in-one sengaja berhenti jika menemukan tabel/helper CMS yang sudah ada.
 
-Rollback (urutan **terbalik**):
+## Sebelum menjalankan
 
-| Urutan | File | Fungsi |
-|---|---|---|
-| 1 | `0002_landing_cms_rls.down.sql` | Drop semua policy + matikan RLS |
-| 2 | `0001_landing_cms_tables.down.sql` | Drop tabel + function |
+1. Uji dahulu pada project Supabase staging/non-production dan ambil backup.
+2. Jalankan [`0000_preflight_check.sql`](./0000_preflight_check.sql) sebagai pemeriksaan read-only.
+   Tabel CMS dan helper lama harus belum ada; `public.levels` dan `public.user_profiles` harus tersedia.
+3. Jika tabel `public.leads` sudah dipakai fitur lain, atau ada objek/fungsi CMS terdahulu, jangan
+   lanjutkan. Rekonsiliasi skema terlebih dahulu—jangan menghapus atau menimpa objek tersebut.
+4. Jalankan `landing-cms-all-in-one.sql` sekali di Supabase SQL Editor. Jika preflight di dalam file
+   gagal, transaksi dibatalkan; jangan menghapus pemeriksaan agar script bisa dipaksa jalan.
 
-## Keputusan desain (hasil review)
+Script ini tidak mengubah grants, policy, atau trigger pada `user_profiles`; role CMS dibaca dari
+profil aktif (`role` dan `is_active`). Jadi akses pengelolaan pengguna Admin yang sudah ada tidak
+diubah oleh migrasi CMS ini.
 
-- **Fungsi ber-namespace** `landing_current_user_role()` & `landing_set_updated_at()` — menghindari
-  `CREATE OR REPLACE` menimpa fungsi bernama generik milik modul lain.
-- **RLS diaktifkan di 0001** (defense-in-depth) — tabel tidak terbuka walau 0002 belum jalan.
-  **Jalankan 0001 + 0002 berurutan tanpa jeda; jangan isi data sebelum 0002.**
-- **`CREATE TABLE IF NOT EXISTS`** tidak memperbaiki tabel yang sudah ada dengan kolom berbeda —
-  jalankan `0000_preflight_check.sql` dulu; jika ada baris, rekonsiliasi manual.
+Schema `landing_cms_private` berisi helper `SECURITY DEFINER`. Jangan tambahkan schema ini ke daftar
+**Exposed schemas** Supabase Data API; repository ini tidak memiliki konfigurasi Supabase lokal untuk
+memverifikasi pengaturan proyek tersebut. Helper dipanggil dari policy, bukan untuk endpoint RPC.
 
-## Prasyarat
+## Validasi staging
 
-- Tabel `public.levels`, `public.user_profiles`, `auth.users` sudah ada.
-- Extension `pgcrypto` (`gen_random_uuid()`) aktif — default di Supabase.
+- Anon hanya membaca setting `is_public = true`, konten yang sudah dipublikasikan, serta testimoni
+  yang memiliki persetujuan.
+- Anon tidak dapat membaca leads; pengiriman lead harus menyertakan `consent = true`. Nilai sumber
+  dan status awal dipaksakan server menjadi `landing` dan `baru`.
+- `super_admin` dapat mengelola konten termasuk draft; `pic` dapat membaca dan mengubah status lead,
+  tetapi tidak mengelola konten. Role lain tidak dapat mengubah konten atau membaca leads.
+- Trigger memperbarui `updated_at` saat konten diubah.
+- Jika landing nanti melakukan join/baca langsung ke `public.levels`, pastikan grant dan policy RLS
+  tabel itu mengizinkan data yang memang perlu ditampilkan. Migrasi ini tidak mengubah akses `levels`.
+- Jangan menaruh service-role key di browser. Notifikasi leads harus diproses lewat server/Edge Function.
 
-## Cara menerapkan (non-production)
+File SQL ini hanya menyiapkan lapisan database; tidak memasukkan data konten dan tidak dengan
+sendirinya menambahkan panel CMS ke Admin. Migrasi belum dijalankan pada database mana pun.
 
-1. Siapkan project Supabase **staging** — jangan jalankan di production dulu.
-2. Jalankan **`0000_preflight_check.sql`** (read-only). Pastikan:
-   - Tabel CMS **belum ada** (hasil kosong).
-   - Dependency `levels` & `user_profiles` **ada** (2 baris).
-3. Jalankan berurutan:
-   - `0001_landing_cms_tables.up.sql`
-   - `0002_landing_cms_rls.up.sql`  (langsung setelah 0001)
-4. Uji RLS dengan role nyata: anon, student, teacher, pic, super_admin.
+## Pembatalan
 
-## Cara rollback
-
-1. `0002_landing_cms_rls.down.sql`
-2. `0001_landing_cms_tables.down.sql`
-
-## Uji yang wajib lolos
-
-- Anon hanya bisa `select` baris `is_published = true` (program/faq/testimoni/mitra).
-- Anon **tidak** bisa `select` `leads`; hanya `insert` dengan `consent = true`.
-- `super_admin` bisa CRUD semua (termasuk draft).
-- `pic` bisa baca/ubah `leads`, tidak kelola konten.
-- Trigger `updated_at` memperbarui kolom saat `update`.
-
-## Catatan
-
-- Nama policy `snake_case` tanpa spasi agar portabel.
-- Semua file idempoten (`if not exists`, `if exists`) — aman diulang, tetap uji di staging.
-- Jangan menaruh service-role key di client; notifikasi lead lewat Edge Function/server-side.
+Transaksi otomatis membatalkan seluruh perubahan jika eksekusi gagal. Setelah berhasil di-commit,
+jangan gunakan file `.down.sql` lama untuk membatalkannya karena file tersebut dibuat untuk skema
+migrasi terpisah. Backup/ekspor leads dan minta tinjauan sebelum menghapus objek CMS yang sudah
+berisi data.
