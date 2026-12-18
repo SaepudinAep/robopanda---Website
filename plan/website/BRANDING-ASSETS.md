@@ -1,6 +1,6 @@
 # Branding & Aset (Logo, Favicon, OG Image)
 
-> Status: **draft** — migrasi `migrations/2026-12-20-site-branding.sql` belum dijalankan ke database live.
+> Status: **draft** — migrasi `migrations/2026-12-18-site-branding.sql` belum dijalankan ke database live.
 > Melibatkan dua repo: **admin** (`SaepudinAep/robotic---admin`) dan **website** (repo ini).
 
 ## 1. Arsitektur
@@ -36,7 +36,7 @@ pengosongan aset tidak memblokir penyimpanan.
 
 ## 3. Database (draft migrasi)
 
-File: `migrations/2026-12-20-site-branding.sql` (repo admin).
+File: `migrations/2026-12-18-site-branding.sql` (repo admin).
 
 - Tabel `public.site_branding` single-row (`id boolean primary key default true check (id)`).
 - Preflight menghentikan migrasi bila `site_branding` sudah ada (struktur tidak divalidasi ulang oleh

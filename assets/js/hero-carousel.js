@@ -119,7 +119,8 @@ function createControls(slides, slideElements) {
 
     function syncTimer() {
         stopTimer();
-        if (!wantsAutoPlay() || pointerInside || focusInside || document.hidden) return;
+        const temporarilyPaused = (pointerInside || focusInside) && manualPlayback !== 'play';
+        if (!wantsAutoPlay() || temporarilyPaused || document.hidden) return;
         timer = window.setInterval(() => {
             activeIndex = (activeIndex + 1) % slides.length;
             updateSlides();

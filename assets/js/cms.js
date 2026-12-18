@@ -98,10 +98,10 @@ export async function getHeroSlides() {
 
 // Muat semua konten publik sekaligus (paralel).
 export async function getAllLandingContent() {
-    const [settings, programs, faqs, testimonials, partners] = await Promise.all([
-        getSettings(), getPrograms(), getFaqs(), getTestimonials(), getPartners(),
+    const [settings, programs, faqs, testimonials, partners, heroSlides] = await Promise.all([
+        getSettings(), getPrograms(), getFaqs(), getTestimonials(), getPartners(), getHeroSlides(),
     ]);
-    return { settings, programs, faqs, testimonials, partners };
+    return { settings, programs, faqs, testimonials, partners, heroSlides };
 }
 
 // Kirim lead (form konsultasi). Hanya insert; wajib consent.
