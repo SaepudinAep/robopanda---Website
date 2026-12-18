@@ -1,12 +1,19 @@
 -- =====================================================================
 -- 0001_landing_cms_tables.up.sql
 -- Landing Page CMS: tabel konten publik + leads + helper function/trigger.
--- Status: USULAN (belum diterapkan). Uji di project non-production dulu.
--- Bergantung pada: public.levels, public.user_profiles, auth.users (sudah ada).
+-- Status: USULAN. Uji di staging dulu.
+--
+-- CATATAN KEAMANAN:
+--  - RLS diaktifkan di sini juga (defense-in-depth) agar tabel TIDAK terbuka
+--    ke publik walau 0002 belum dijalankan (default deny). Jalankan 0001 + 0002
+--    berurutan tanpa jeda; JANGAN isi data sebelum 0002 diterapkan.
+--  - Function diberi prefiks landing_ agar tidak menimpa function lain
+--    (current_user_role/set_updated_at) milik modul lain.
+--  - CREATE TABLE IF NOT EXISTS TIDAK memperbaiki tabel yang sudah ada dengan
+--    kolom berbeda. Cek 0000_preflight_check.sql lebih dulu.
 -- =====================================================================
 
--- Helper: ambil role user aktif (dipakai policy RLS di 0002).
-create or replace function public.current_user_role()
+create or replace function public.landing_current_user_role()
 returns text
 language sql
 stable
@@ -16,8 +23,7 @@ as $$
   select role::text from public.user_profiles where id = auth.uid();
 $$;
 
--- Helper: auto-update kolom updated_at.
-create or replace function public.set_updated_at()
+create or replace function public.landing_set_updated_at()
 returns trigger
 language plpgsql
 as $$
@@ -122,19 +128,27 @@ create index if not exists idx_landing_testi_pub    on public.landing_testimonia
 create index if not exists idx_landing_partners_pub on public.landing_partners (is_published, order_index);
 create index if not exists idx_leads_status          on public.leads (status, created_at desc);
 
--- Trigger auto-update updated_at (idempoten)
+-- Trigger auto-update updated_at (pakai landing_set_updated_at, idempoten)
 drop trigger if exists trg_landing_settings_updated on public.landing_settings;
 create trigger trg_landing_settings_updated before update on public.landing_settings
-  for each row execute function public.set_updated_at();
+  for each row execute function public.landing_set_updated_at();
 drop trigger if exists trg_landing_programs_updated on public.landing_programs;
 create trigger trg_landing_programs_updated before update on public.landing_programs
-  for each row execute function public.set_updated_at();
+  for each row execute function public.landing_set_updated_at();
 drop trigger if exists trg_landing_faqs_updated on public.landing_faqs;
 create trigger trg_landing_faqs_updated before update on public.landing_faqs
-  for each row execute function public.set_updated_at();
+  for each row execute function public.landing_set_updated_at();
 drop trigger if exists trg_landing_testi_updated on public.landing_testimonials;
 create trigger trg_landing_testi_updated before update on public.landing_testimonials
-  for each row execute function public.set_updated_at();
+  for each row execute function public.landing_set_updated_at();
 drop trigger if exists trg_landing_partners_updated on public.landing_partners;
 create trigger trg_landing_partners_updated before update on public.landing_partners
-  for each row execute function public.set_updated_at();
+  for each row execute function public.landing_set_updated_at();
+
+-- Aktifkan RLS (defense-in-depth; policy ditambahkan di 0002)
+alter table public.landing_settings     enable row level security;
+alter table public.landing_programs     enable row level security;
+alter table public.landing_faqs         enable row level security;
+alter table public.landing_testimonials enable row level security;
+alter table public.landing_partners     enable row level security;
+alter table public.leads                enable row level security;

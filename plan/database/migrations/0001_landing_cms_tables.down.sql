@@ -10,5 +10,5 @@ drop table if exists public.landing_faqs cascade;
 drop table if exists public.landing_programs cascade;
 drop table if exists public.landing_settings cascade;
 
-drop function if exists public.set_updated_at();
-drop function if exists public.current_user_role();
+drop function if exists public.landing_set_updated_at();
+drop function if exists public.landing_current_user_role();
