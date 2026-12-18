@@ -55,14 +55,11 @@ body {
   backdrop-filter: blur(16px);
 }
 .app-header .header-top {
-  min-height: 76px;
+  min-height: 80px;
   padding: 10px max(22px, calc((100% - 1180px) / 2));
 }
 .app-header .logo-area { gap: 11px; color: var(--gray-900); text-decoration: none; }
-.app-header .main-logo { width: 46px; height: 46px; }
-.app-brand-copy { display: grid; line-height: 1; }
-.app-brand-copy strong { font-family: var(--font-family-heading); font-size: 1.28rem; }
-.app-brand-copy small { margin-top: 5px; color: var(--green-700); font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.app-header .main-logo { display: block; width: 190px; height: auto; max-height: 60px; object-fit: contain; }
 .app-header-actions { display: flex; align-items: center; gap: 18px; }
 .app-home-link {
   padding: 9px 15px;
@@ -211,9 +208,10 @@ body {
 #app-content .ug-caption { color: #53675d; }
 
 @media (max-width: 720px) {
-  .app-header .header-top { min-height: 68px; padding: 8px 16px; }
-  .app-header-actions { gap: 8px; }
-  .app-home-link { padding: 8px 11px; font-size: .76rem; }
+  .app-header .header-top { min-height: 66px; padding: 7px 12px; }
+  .app-header .main-logo { width: 132px; max-height: 42px; }
+  .app-header-actions { gap: 6px; }
+  .app-home-link { padding: 7px 9px; font-size: .74rem; }
   .app-header .header-nav-row { padding: 0 8px 10px; }
   .app-header .main-nav-pills { justify-content: flex-start; }
   .explorer-main { padding: 22px 14px; }

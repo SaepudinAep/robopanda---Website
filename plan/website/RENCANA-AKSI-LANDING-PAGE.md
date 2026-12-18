@@ -29,7 +29,9 @@ Modul Explorer, Galeri, Kurikulum, dan Rekap Absensi tetap bagian aplikasi siswa
 
 ### Konten dan kontak
 
-- Pastikan nama dan deskripsi program **Kiddy**, **Beginner**, dan **Robotic** sesuai penawaran yang benar-benar tersedia.
+- Landing saat ini hanya menampilkan **Level Robotic** dengan sublevel aktif yang ditemukan saat pemeriksaan baca-saja Supabase: **WeDo Basic**, **WeDo Plus**, **Coding Scratch**, dan **Roblox Studio**.
+- **Yahboom** belum muncul sebagai sublevel Robotic di data Supabase yang terbaca; jangan ditampilkan sebagai program aktif sebelum datanya ditambahkan atau dikonfirmasi pemilik.
+- **Godot** belum tercatat di Supabase dan hanya ditampilkan sebagai rencana pengembangan, bukan program yang sudah tersedia.
 - Konfirmasi copywriting, nomor WhatsApp, dan informasi yang boleh ditampilkan ke publik. Nomor saat ini ditulis di `assets/js/landing.js`; interaksi dialog bukan mekanisme privasi, karena nomor dapat dibaca dari source.
 - Tambahkan hanya harga, usia, jadwal, lokasi, testimoni, statistik, atau logo mitra yang sudah diverifikasi dan mendapat izin.
 - Pastikan ada jalur kontak dan kebijakan privasi yang sesuai bila kemudian ditambahkan formulir atau pengumpulan data.

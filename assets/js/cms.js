@@ -66,25 +66,25 @@ export async function getSettings() {
 
 export async function getPrograms() {
     const rows = await safeSelect('landing_programs',
-        supabase.from('landing_programs').select('*').eq('is_published', true).order('order_index', { ascending: true }));
+        supabase.from('landing_programs').select('id,level_id,name,age_range,description,highlights,emoji,order_index').eq('is_published', true).order('order_index', { ascending: true }));
     return rows ?? FALLBACK.programs;
 }
 
 export async function getFaqs() {
     const rows = await safeSelect('landing_faqs',
-        supabase.from('landing_faqs').select('*').eq('is_published', true).order('order_index', { ascending: true }));
+        supabase.from('landing_faqs').select('id,question,answer,order_index').eq('is_published', true).order('order_index', { ascending: true }));
     return rows ?? FALLBACK.faqs;
 }
 
 export async function getTestimonials() {
     const rows = await safeSelect('landing_testimonials',
-        supabase.from('landing_testimonials').select('*').eq('is_published', true).eq('consent_obtained', true).order('order_index', { ascending: true }));
+        supabase.from('landing_testimonials').select('id,quote,author_name,author_role,rating,avatar_url').eq('is_published', true).eq('consent_obtained', true).order('order_index', { ascending: true }));
     return rows ?? FALLBACK.testimonials;
 }
 
 export async function getPartners() {
     const rows = await safeSelect('landing_partners',
-        supabase.from('landing_partners').select('*').eq('is_published', true).order('order_index', { ascending: true }));
+        supabase.from('landing_partners').select('id,name,logo_url,website_url,order_index').eq('is_published', true).order('order_index', { ascending: true }));
     return rows ?? FALLBACK.partners;
 }
 
