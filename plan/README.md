@@ -10,7 +10,7 @@ Situs Robopanda untuk menampilkan karya robotik, materi belajar, kurikulum, gale
 |---|---|
 | [Database](database/) | Snapshot skema dan laporan studi Supabase. |
 | [Modul](modules/) | Evaluasi Kurikulum dan audit Rekap Absensi. |
-| [Website](website/) | Review dan rekomendasi landing page. |
+| [Website](website/) | Review, prototipe, dan rencana tindakan landing page. |
 | [Legacy](legacy/README.md) | Keterangan arsip kode dan snapshot generasi lama. |
 
 Dokumen ini menjadi indeks dokumentasi teknis dan usulan perbaikan. Simpan dokumentasi berikutnya di `plan/` pada folder area yang sesuai.
@@ -61,6 +61,7 @@ Penyaringan berdasarkan role di browser membantu mengatur tampilan, tetapi bukan
 | [`database/LAPORAN-DATABASE-SUPABASE.md`](database/LAPORAN-DATABASE-SUPABASE.md) | Hasil studi database pada tanggal yang tercantum di dalam dokumen; angka dan statusnya bersifat snapshot. |
 | [`website/REVIEW-LANDING-PAGE.md`](website/REVIEW-LANDING-PAGE.md) | Review kondisi landing page serta rekomendasi pengembangannya. |
 | [`website/landing-proposal.html`](website/landing-proposal.html) | Prototipe landing page (contoh nyata) sesuai rekomendasi di atas. |
+| [`website/RENCANA-AKSI-LANDING-PAGE.md`](website/RENCANA-AKSI-LANDING-PAGE.md) | Checklist keputusan dan urutan kerja untuk Anda, AI agent Website, dan AI agent Admin. |
 | [`_legacy/`](../_legacy/) | Arsip kode lama dan snapshot. Jangan jadikan sumber perubahan fitur aktif; lihat [catatan arsip](legacy/README.md). |
 | `explorer.html` | URL lama yang langsung mengalihkan pengguna ke `index.html`. |
 | `CNAME` | Nama domain kustom untuk hosting statis. |
