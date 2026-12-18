@@ -220,7 +220,7 @@ body {
   .app-footer-inner { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-theme *,
-  .app-theme *::before,
-  .app-theme *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  body *,
+  body *::before,
+  body *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

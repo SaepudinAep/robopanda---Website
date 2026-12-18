@@ -3,10 +3,10 @@
 > Dokumen ini berisi audit landing page saat ini, temuan, saran perbaikan, usulan struktur
 > halaman baru, daftar referensi website, dan contoh nyata (`landing-proposal.html`).
 >
-> **Ringkasan satu kalimat:** `index.html` saat ini adalah *dashboard aplikasi* (untuk siswa
-> login), **bukan** *landing page* (untuk calon orang tua/siswa). Yang dibutuhkan adalah
-> lapisan "etala" pemasaran di depan aplikasi, atau mengubah `index.html` menjadi landing page
-> sungguhan dengan hero, penawaran, bukti sosial, dan CTA.
+> **Status saat ini:** landing page statis sudah berada di `index.html`; aplikasi siswa tetap
+> tersedia di `app.html`, dan shell sebelumnya diarsipkan di `old/index.html`. Audit di bawah
+> menjelaskan masalah awal serta rekomendasi lanjutan. Landing dan aplikasi masih diberi `noindex`
+> sampai konten dan rilis disetujui.
 
 ---
 
@@ -14,13 +14,14 @@
 
 | Elemen | Kondisi saat ini | Catatan |
 |---|---|---|
-| `index.html` | Shell SPA: header (logo + tombol Login) + nav pills (Home, Kurikulum, Rekap, Tools) + `<main id="app-content">` + modal login + footer Instagram | Halaman "utama" tapi isinya diisi modul |
+| `index.html` | Landing page statis dengan hero, program, pengalaman belajar, FAQ, dan CTA WhatsApp | Tidak membaca Supabase; metadata masih `noindex` selama tahap peninjauan |
+| `app.html` | Shell SPA dengan nav pills, modal login, dan loader `assets/js/index.js` | Entry point untuk siswa dan empat modul aplikasi |
 | `modules/explorer-module.js` | Isi beranda: sambutan "Jelajahi Misi Robotik 🤖", kotak cari, tab level, section **Misi Aktif (LIVE)** kartu geser horizontal, lalu baris per level | Ini inti tampilan yang dilihat pengunjung |
 | `assets/css/style_explorer.css` | Sistem desain "Playful Premium": palet hijau (`#2ecc71`), font `Fredoka One` + `Roboto`, radius besar, shadow lembut, emoji | Fondasi visual bagus, konsisten |
 | Data | Semua konten (level, misi, galeri) diambil dari **Supabase** saat halaman dimuat | Tidak ada konten statis → kalau DB gagal/lambat, halaman kosong |
 | `learning.html`, `scratch/` | Halaman belajar mandiri & proyek Scratch (desain oranye/biru terpisah) | Brand visual belum seragam dengan beranda hijau |
 
-**Kesimpulan inti:** beranda kamu dirancang sebagai *produk* (aplikasi siswa), padahal khalayak
+**Kesimpulan kondisi sebelum migrasi:** beranda dirancang sebagai *produk* (aplikasi siswa), padahal khalayak
 pengunjung pertama kali adalah **calon orang tua/siswa yang belum tahu Robopanda itu apa**.
 Landing page harus menjawab 3 pertanyaan dalam 5 detik pertama:
 
@@ -79,7 +80,7 @@ persisnya di **`landing-proposal.html`**.
 **Aturan praktis:**
 - Maksimal **1 pesan utama** per section; 1 aksi utama (WhatsApp/Daftar) diulang 3–4 kali.
 - **Semua konten kunci harus ada versi statisnya** (headline, program, testimoni) supaya tetap tampil walau Supabase lambat.
-- **Pisahkan dua audiens:** pengunjung baru (landing) vs siswa lama (aplikasi). Tombol "Masuk" mengarah ke `index.html` aplikasi; jangan jadikan dashboard sebagai beranda pemasaran.
+- **Pisahkan dua audiens:** pengunjung baru (landing) vs siswa lama (aplikasi). Tombol "Masuk" mengarah ke `app.html`; jangan jadikan dashboard sebagai beranda pemasaran.
 
 ---
 
@@ -165,7 +166,7 @@ tanpa build step, mengikuti brand & font yang sudah kamu pakai):
   `http://localhost:PORT/landing-proposal.html`.
 - Isinya sudah mengimplementasikan semua section di atas (navbar → hero → stats → program →
   cara belajar → galeri → keunggulan → testimoni → FAQ → CTA → footer).
-- Tombol **"Masuk"** mengarah ke `index.html` (aplikasi siswa yang sudah ada).
+- Tombol **"Masuk"** mengarah ke `app.html` (aplikasi siswa).
 - Tombol **"Konsultasi"** mengarah ke WhatsApp (ganti nomornya di `href="https://wa.me/..."`).
 - Responsif (mobile-first), aksesibel (semantic HTML, `aria`, focus state, reduced-motion).
 
@@ -173,8 +174,7 @@ tanpa build step, mengikuti brand & font yang sudah kamu pakai):
 1. Buka `landing-proposal.html`, cek di HP & desktop.
 2. Ganti data dummy: nomor WhatsApp, jumlah siswa, testimoni asli, logo sekolah mitra,
    dan gambar galeri (bisa ambil dari Supabase/Cloudinary).
-3. Bila cocok, jadikan ini **`index.html` baru** (landing), lalu pindahkan dashboard
-   Explorer ke halaman terpisah (mis. `app.html` / `dashboard.html`).
+3. Landing statis kini berada di **`index.html`**; dashboard siswa dipindahkan ke **`app.html`**.
 4. Tambahkan `sitemap.xml`, `robots.txt`, dan JSON-LD.
 
 ---

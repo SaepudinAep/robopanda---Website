@@ -53,9 +53,9 @@ Dokumen ini adalah deliverable **Tahap 4 — "Tugas Admin terpisah"** dari
 | 6. Migrasi dapat ditinjau + cara uji/rollback | §4, §8 |
 | 7. Tidak mengubah repo Website (kecuali diminta integrasi) | Dokumen ini **hanya usulan**; kode modul dikerjakan di **repo Admin** |
 
-> **Batas kerja:** persiapan ini **tidak** mengubah `index.html`/modul aplikasi Website. Integrasi
-> lintas-repo (Website membaca CMS) baru dilakukan di **Tahap 5** setelah field & RLS disepakati.
-> Pratinjau landing tetap di folder terpisah `landing-preview/` sesuai Rencana Aksi.
+> **Batas kerja:** persiapan ini tidak mengubah modul aplikasi Website. Landing statis kini berada di
+> `index.html`, aplikasi siswa di `app.html`; landing belum membaca CMS. Integrasi lintas-repo
+> baru dilakukan di **Tahap 5** setelah field & RLS disepakati.
 
 ---
 

@@ -1,92 +1,54 @@
-# Rencana Aksi Pengembangan Landing Page Robopanda
+# Rencana Aksi Landing Page Robopanda
 
-Dokumen ini menjadi checklist persiapan dan urutan implementasi. Fokus awal adalah landing page di repo Website, pada folder pratinjau terpisah agar aplikasi siswa tetap aman. Pengembangan CMS atau fitur Admin akan Anda tugaskan secara terpisah kepada Cline.
+Dokumen ini mencatat perubahan entry point dan langkah yang masih perlu dilakukan sebelum landing page dipublikasikan. Implementasi Website berada di repo ini; pekerjaan CMS Admin/Supabase tetap menjadi tugas terpisah.
 
-## Tujuan
+## Status implementasi
 
-Membuat halaman yang dalam beberapa detik menjelaskan layanan Robopanda kepada orang tua/calon siswa, menampilkan bukti yang nyata, dan memberi langkah berikutnya yang mudah—tanpa merusak akses ke aplikasi siswa yang sudah ada.
+- [x] `index.html` menjadi landing page statis. Kontennya tidak bergantung pada Supabase.
+- [x] Aplikasi siswa dipindahkan ke `app.html`; shell lama dan empat modul tetap dimuat melalui `assets/js/index.js`.
+- [x] CTA Masuk pada landing mengarah ke aplikasi siswa.
+- [x] `explorer.html` mengarahkan ke `app.html`.
+- [x] `old/index.html` menyimpan shell aplikasi terdahulu sebagai arsip.
+- [x] `assets/css/app-theme.css` menyelaraskan shell dan sebagian komponen modul dengan palet hijau landing.
+- [x] Rute utama dan aplikasi diberi `noindex, nofollow, noarchive` untuk sementara.
+- [ ] Tinjau isi program, nomor WhatsApp, seluruh link, dan tampilan sebelum rilis.
+- [ ] Setelah persetujuan publikasi, putuskan kapan menghapus `noindex` dan menambahkan canonical/metadata berbasis domain.
 
-Kondisi dan inspirasi saat ini dijelaskan di [review landing page](REVIEW-LANDING-PAGE.md), dengan contoh visual di [prototipe](landing-proposal.html). Prototipe adalah acuan untuk dibahas, bukan data final siap publikasi. Pratinjau awal dibuat di `../../landing-preview/`; `index.html` aplikasi siswa tetap tidak berubah.
+## Alur halaman
 
-## Keputusan yang perlu Anda siapkan
+| URL/file | Peran |
+|---|---|
+| `/` (`index.html`) | Landing page publik Robopanda; statis dan tidak membaca CMS. |
+| `/app.html` | Aplikasi siswa yang menggunakan autentikasi, data, dan modul Supabase yang sudah ada. |
+| `/explorer.html` | URL lama yang dialihkan ke `/app.html`. |
+| `/old/index.html` | Arsip shell aplikasi lama, bukan rute aktif. |
 
-Sebelum implementasi, tentukan atau berikan informasi berikut. Jika belum yakin, minta agent memakai placeholder yang jelas dan jangan memublikasikan nilai rekaan.
+Modul Explorer, Galeri, Kurikulum, dan Rekap Absensi tetap bagian aplikasi siswa. Landing tidak memuat data siswa/absensi dan tidak menyalin fungsi aplikasi ke halaman pemasaran. Perubahan migrasi CMS di repo Admin belum dihubungkan ke landing; jangan membaca data `leads` dari halaman publik.
 
-- [x] **Alamat pratinjau:** halaman sementara berada di `/landing-preview/`; aplikasi siswa tetap di `/`. Tentukan alamat final sebelum mengganti entry point.
-- [x] **Aksi awal pengunjung:** WhatsApp saja. Nomor yang diberikan pemilik ditampilkan dalam dialog setelah tombol kontak diklik.
-- [ ] **Kontak tambahan:** konfirmasi akun sosial, email, lokasi, dan jam layanan sebelum menambahkannya.
-- [ ] **Informasi program:** nama jenjang, usia/kelas yang sesuai, format belajar, durasi, lokasi/jadwal, capaian, dan informasi harga jika memang ingin dipublikasikan.
-- [ ] **Bukti kepercayaan:** statistik yang sumbernya jelas, testimoni asli dengan izin, sekolah mitra yang boleh disebut, dan karya/foto yang disetujui untuk publikasi.
-- [ ] **Kebijakan:** tautan atau kontak terkait privasi, terutama jika nantinya ada formulir yang meminta data orang tua/siswa.
-- [ ] **Pemilik persetujuan:** siapa yang memeriksa isi, foto, tautan, dan perubahan sebelum dipublikasikan.
+## Sebelum publikasi
 
-## Urutan kerja
+### Konten dan kontak
 
-### Tahap 1 — Siapkan konten dan batas scope (Anda)
+- Pastikan nama dan deskripsi program **Kiddy**, **Beginner**, dan **Robotic** sesuai penawaran yang benar-benar tersedia.
+- Konfirmasi copywriting, nomor WhatsApp, dan informasi yang boleh ditampilkan ke publik. Nomor saat ini ditulis di `assets/js/landing.js`; interaksi dialog bukan mekanisme privasi, karena nomor dapat dibaca dari source.
+- Tambahkan hanya harga, usia, jadwal, lokasi, testimoni, statistik, atau logo mitra yang sudah diverifikasi dan mendapat izin.
+- Pastikan ada jalur kontak dan kebijakan privasi yang sesuai bila kemudian ditambahkan formulir atau pengumpulan data.
 
-1. Isi keputusan pada checklist di atas.
-2. Kumpulkan teks, logo, gambar, dan kontak resmi dalam satu sumber yang mudah dibagikan kepada AI agent Website.
-3. Tandai informasi mana yang belum pasti; jangan meminta agent mengarang statistik, testimoni, harga, usia program, atau klaim hasil.
-4. Versi pratinjau memakai konten statis dan tombol WhatsApp saja. Ini memungkinkan desain ditinjau tanpa menunggu CMS Admin.
+### Rilis dan indeks mesin pencari
 
-### Tahap 2 — Implementasikan landing page (AI agent Website)
+- Saat ini root, aplikasi, dan arsip meminta mesin pencari untuk tidak mengindeksnya. `noindex` tidak membatasi akses pengunjung dan bukan pengganti autentikasi.
+- Domain kustom di `CNAME` adalah `robopanda.my.id`. Cocokkan konfigurasi domain/HTTPS production sebelum menambahkan canonical, Open Graph URL, sitemap, robots, atau structured data.
+- Hapus `noindex` dari landing hanya setelah konten dan deployment disetujui. Aplikasi dan arsip tetap sebaiknya `noindex`.
+- Jangan hubungkan landing ke tabel CMS sampai skema, status publish, izin publik, dan RLS sudah ditinjau serta diuji.
 
-Berikan tugas hanya pada repo Website, dengan scope yang disepakati:
+## Pemeriksaan sebelum dianggap selesai
 
-1. Periksa entry point dan rute aplikasi saat ini sebelum mengubah URL. Jangan menimpa atau memutus dashboard siswa; pratinjau awal berada di folder terpisah.
-2. Gunakan struktur di review/prototipe sebagai dasar: navigasi, hero dengan CTA, program, cara belajar, karya yang disetujui, keunggulan, FAQ, CTA penutup, dan footer.
-3. Pertahankan identitas Robopanda yang sudah ada; fokus pada informasi, hirarki visual, mobile UX, aksesibilitas, dan performa. Jangan melakukan redesign halaman lain tanpa diminta.
-4. Pastikan informasi penting tersedia sebagai HTML/konten statis agar halaman tetap berguna jika Supabase lambat atau tidak tersedia.
-5. CTA pratinjau membuka dialog kontak; nomor tidak terlihat di halaman sampai tombol diklik. Jangan menambahkan formulir lead atau mengirim data pribadi ke database sebelum alur privasi dan penyimpanannya disepakati.
-6. Pertahankan `noindex` pada pratinjau. Tambahkan canonical, Open Graph, dan structured data untuk halaman publik hanya setelah domain serta informasi faktual disetujui.
-7. Minta agent menjaga tombol login, halaman aplikasi, serta link lama tetap berfungsi atau menyediakan redirect yang jelas.
+- Buka landing di desktop dan ponsel kecil (360–390 px); pastikan navigasi, CTA, dialog WhatsApp, FAQ, dan footer berfungsi serta tidak ada overflow horizontal.
+- Ikuti CTA Masuk dari header dan footer; pastikan `/app.html` memuat SPA tanpa merusak login, navigasi role, atau modul.
+- Verifikasi keempat modul tetap dapat dibuka dan tampilan tema baru terbaca pada ukuran layar desktop dan mobile.
+- Periksa console untuk error, tautan lokal, redirect `explorer.html`, serta meta robots pada landing, aplikasi, dan arsip.
+- Jalankan pemeriksaan sintaks JavaScript dan `git diff --check`. Repo tidak mendefinisikan test runner atau proses build.
 
-### Tahap 3 — Tinjau sebelum publikasi (Anda)
+## Batas integrasi Supabase
 
-- [ ] Periksa tampilan pada ponsel dan desktop.
-- [ ] Pastikan orang baru dapat memahami apa itu Robopanda, manfaatnya, dan cara menghubungi dalam layar awal.
-- [ ] Klik semua CTA, login aplikasi, tautan sosial, FAQ, dan tautan legal.
-- [ ] Pastikan tidak ada placeholder, angka promosi, foto, atau testimoni yang belum disetujui.
-- [ ] Minta perubahan bila teks terlalu umum, sulit dibaca, CTA tidak jelas, atau layout mengganggu navigasi aplikasi.
-- [ ] Setujui konten dan rute final sebelum deploy.
-
-### Tahap 4 — Tugas Admin terpisah (AI agent lain yang Anda pilih)
-
-Setelah konten/field landing disepakati, tugaskan agent Admin di repo Admin saja. Minta agent tersebut untuk:
-
-1. Menilai modul dan skema yang sudah ada sebelum menambahkan struktur baru.
-2. Mengusulkan dan mengimplementasikan CMS minimum untuk konten yang benar-benar akan sering diubah, dengan validasi, urutan, status draft/published, dan pratinjau bila sesuai.
-3. Memisahkan konten publik dari data calon pendaftar (`leads`); landing page tidak boleh bisa membaca lead atau draft.
-4. Meninjau RLS/grants untuk akses publik dan role Admin. Jangan menganggap penyembunyian menu di browser sebagai otorisasi.
-5. Tidak mengirim API secret/service-role credential ke browser. Tinjau pula temuan keamanan repo Admin yang sudah didokumentasikan sebelum menambah alur baru.
-6. Menyediakan migrasi yang dapat ditinjau dan menjelaskan cara menguji/rollback; jangan menjalankannya di production tanpa persetujuan Anda.
-7. Tidak mengubah repo Website, kecuali Anda secara khusus meminta integrasi lintas repo.
-
-### Tahap 5 — Integrasi CMS (setelah CMS siap)
-
-1. Sepakati kontrak data antara Website dan Admin: field, format, status publikasi, urutan, dan cara membaca konten.
-2. Hubungkan Website hanya ke konten published yang memang bersifat publik; pertahankan fallback statis dan jangan pernah membaca tabel `leads` dari halaman publik.
-3. Uji perubahan draft/publish, pengurutan, konten kosong, database gagal, serta akses anon dan role Admin.
-4. Publikasikan hanya setelah verifikasi konten, izin aset, akses database, dan rute aplikasi selesai. `noindex` bukan akses kontrol dan bukan jaminan halaman tidak dapat dibuka lewat URL.
-
-## Kriteria selesai versi awal
-
-- Pratinjau landing page menjelaskan produk dan memiliki CTA yang berfungsi.
-- Aplikasi siswa tetap dapat diakses melalui alamat yang disepakati; login lama tidak rusak.
-- Layout dapat dipakai pada layar ponsel kecil dan desktop, dapat dinavigasi dengan keyboard, dan menghormati `prefers-reduced-motion`.
-- Konten penting tidak hilang seluruhnya saat Supabase gagal.
-- Gambar tidak menimbulkan layout shift besar dan dimuat dengan ukuran/format yang sesuai.
-- Metadata dan tautan sosial mengarah ke domain yang benar.
-- Pratinjau meminta mesin pencari tidak mengindeksnya; halaman ini tetap bukan halaman privat.
-- Tidak ada klaim, foto, testimoni, atau data kontak yang belum diverifikasi.
-- Perubahan diuji pada link/CTA dan dilaporkan dengan batasan yang belum dapat diuji sebelum rilis.
-
-## Rekomendasi urutan paling praktis
-
-1. Anda telah memilih pratinjau terpisah, CTA WhatsApp, dan memberikan nomor kontak; selanjutnya konfirmasi fakta program serta materi yang sudah mendapat izin.
-2. AI agent Website mengerjakan landing page versi statis di `landing-preview/` dan menjaga aplikasi siswa tetap berjalan.
-3. Anda meninjau dan menyetujui tampilan/konten.
-4. Secara terpisah, Anda memberi Cline instruksi untuk CMS Admin dan pemeriksaan keamanannya.
-5. Kedua repo diintegrasikan setelah field dan aturan publikasi Admin sudah stabil.
-
-Dengan urutan ini, landing page dapat memberi manfaat lebih cepat; CMS menjadi tahap lanjutan untuk memudahkan pembaruan konten, bukan prasyarat peluncuran awal.
+Aplikasi siswa tetap memakai client Supabase dan tabel yang sudah digunakan oleh modul-modulnya. Perubahan ini tidak mengganti skema, kredensial, autentikasi, policy RLS, atau loader data aplikasi. Landing tetap statis sampai integrasi CMS lintas repo disepakati dan diuji di lingkungan aman; tabel kontak/lead tidak boleh dibaca oleh publik.
