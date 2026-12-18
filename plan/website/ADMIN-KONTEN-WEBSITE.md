@@ -400,3 +400,54 @@ export async function submitLead(payload) {
 - **Lazy-load gambar** galeri/mitra (`loading="lazy"`) + optimasi Cloudinary (`f_auto,q_auto`).
 
 
+---
+
+## 8. Urutan implementasi lintas repo
+
+1. **Sepakati field & pemilik konten** (lihat §10) — selesai sebelum menulis migrasi.
+2. **Database**: buat migrasi SQL berurutan (bukan menjalankan `schema.sql`) untuk §4 + §5 di
+   project **non-production**; uji RLS dengan tiap role.
+3. **Repo Admin** (`SaepudinAep/robotic---admin`): buat modul `konten-website` (form + list +
+   pratinjau + publish) mengacu §6; daftarkan menunya.
+4. **Repo Website** (ini): tambahkan `assets/js/cms.js` (§7) + sambungkan ke halaman landing;
+   pastikan fallback berfungsi.
+5. **Form konsultasi → `leads`** + proteksi spam (CAPTCHA/Edge Function) + notifikasi server-side.
+6. **Uji menyeluruh**: alur draft→publish, hak akses tiap role, kirim lead anonim, tampilan saat
+   DB mati (fallback), dan performa (Lighthouse).
+
+## 9. Checklist Definition of Done
+
+- [ ] Field & alur persetujuan konten disepakati.
+- [ ] Migrasi §4 dibuat berurutan dan diuji di non-production.
+- [ ] RLS §5 aktif; tiap role diuji (anon, student, teacher, pic, super_admin).
+- [ ] Modul Admin `konten-website` terdaftar di menu & bisa CRUD tiap tab.
+- [ ] Pratinjau sebelum publish berfungsi; status draft/published jelas.
+- [ ] Landing page membaca **published-only** + fallback statis (tidak blank saat DB gagal).
+- [ ] Testimoni anak hanya tayang bila `consent_obtained = true`.
+- [ ] `leads` bisa dikirim publik (dengan consent) & hanya dibaca staf; spam protection aktif.
+- [ ] Teks dari DB di-`escapeHtml`; gambar `loading="lazy"` + `f_auto,q_auto`.
+- [ ] Ada jejak audit (`updated_by`, `published_by`, opsional `activity_logs`).
+- [ ] Dokumentasi (`plan/README.md`) diperbarui saat skema/field berubah.
+
+## 10. Pertanyaan terbuka (perlu keputusan)
+
+1. **Pemilik konten & persetujuan**: siapa yang berhak publish — hanya `super_admin`, atau perlu
+   peran `admin_konten` + alur review dua tahap (editor → approver)?
+2. **Field final** tiap tab: apakah `landing_settings` cukup key-value, atau perlu form terstruktur
+   per bagian (hero, program, CTA, SEO) dengan validasi khusus?
+3. **Testimoni & data anak**: kebijakan izin foto/nama (butuh bukti consent? bentuk persetujuan
+   tertulis?) dan apakah nama ditampilkan sebagian (mis. "Ibu R***").
+4. **`leads`**: status yang dipakai (`baru/dihubungi/selesai/batal` cukup?), SLA follow-up, dan
+   kanal notifikasi (email/WhatsApp) — lewat layanan server-side mana?
+5. **Multi-sekolah**: apakah konten landing perlu dibedakan per sekolah/cabang, atau satu konten
+   global? (memengaruhi skema `school_id`).
+6. **Galeri pilihan**: apakah landing menampilkan `gallery_contents` yang ada (`is_published`)
+   atau perlu tabel kurasi terpisah agar hanya karya pilihan yang tayang?
+
+---
+
+*Dokumen persiapan. Semua DDL & policy di atas adalah **USULAN** dan belum diterapkan ke database
+live. Jangan menjalankan migrasi ke production sebelum field, RLS, dan alur persetujuan disepakati.
+Lihat juga: [`REVIEW-LANDING-PAGE.md`](REVIEW-LANDING-PAGE.md) §8, [`../database/schema.sql`](../database/schema.sql).*
+
+

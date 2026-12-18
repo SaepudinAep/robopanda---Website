@@ -71,12 +71,13 @@ Setelah konten/field landing disepakati, tugaskan agent Admin di repo Admin saja
 
 ## Kriteria selesai versi awal
 
-- Halaman utama menjelaskan produk dan memiliki CTA yang berfungsi.
+- Pratinjau landing page menjelaskan produk dan memiliki CTA yang berfungsi.
 - Aplikasi siswa tetap dapat diakses melalui alamat yang disepakati; login lama tidak rusak.
 - Layout dapat dipakai pada layar ponsel kecil dan desktop, dapat dinavigasi dengan keyboard, dan menghormati `prefers-reduced-motion`.
 - Konten penting tidak hilang seluruhnya saat Supabase gagal.
 - Gambar tidak menimbulkan layout shift besar dan dimuat dengan ukuran/format yang sesuai.
 - Metadata dan tautan sosial mengarah ke domain yang benar.
+- Pratinjau meminta mesin pencari tidak mengindeksnya; halaman ini tetap bukan halaman privat.
 - Tidak ada klaim, foto, testimoni, atau data kontak yang belum diverifikasi.
 - Perubahan diuji pada link/CTA dan dilaporkan dengan batasan yang belum dapat diuji sebelum rilis.
 
