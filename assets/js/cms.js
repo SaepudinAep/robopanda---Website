@@ -10,8 +10,8 @@
  *  - JANGAN membaca tabel `leads` dari halaman publik.
  *  - Selalu escape teks (escapeHtml di utils.js) sebelum render ke innerHTML.
  *
- * Catatan: tabel `landing_*` dan `leads` adalah USULAN (lihat plan/database/migrations).
- * Selama tabel belum ada, fungsi mengembalikan FALLBACK tanpa error.
+ * Skema CMS dikelola oleh plan/database/migrations/landing-cms-all-in-one.sql.
+ * Jika skema belum diterapkan di suatu environment, fungsi menggunakan FALLBACK.
  */
 import { supabase } from './config.js';
 
