@@ -1,0 +1,8 @@
+﻿HEAD:index.html   = c77583db909ac59fd519c54090a8308c714946ce
+disk:index.html   = 5b799acb866d9f4762319c72020b614347935be2
+HEAD has remember = True
+HEAD:index.js     = c93c11eda6242fc4311e69ae763f308b2b52291b
+disk:index.js     = 5d1523d18b7b1997a70886f0531e900d5f932a9b
+core.worktree     = 
+GIT_DIR           = 
+GIT_WORK_TREE     = 
