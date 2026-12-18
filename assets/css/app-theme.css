@@ -1,0 +1,226 @@
+:root {
+  --green-50: #effaf2;
+  --green-100: #d7f2df;
+  --green-200: #b6e6c6;
+  --green-500: #35bd75;
+  --green-600: #22985d;
+  --green-700: #16784a;
+  --green-800: #155f3c;
+  --primary: var(--green-500);
+  --primary-hover: var(--green-600);
+  --primary-light: var(--green-100);
+  --primary-bg: var(--green-50);
+  --gray-900: #172b26;
+  --gray-700: #465b52;
+  --gray-600: #64746f;
+  --gray-500: #7d8b84;
+  --bg-primary: #f7faf7;
+  --text-primary: #172b26;
+  --text-secondary: #64746f;
+  --text-muted: #7d8b84;
+  --font-family-base: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-family-heading: "Fredoka", "Trebuchet MS", sans-serif;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
+  --glow-primary: 0 8px 24px rgba(34, 152, 93, .18);
+  --glow-primary-lg: 0 12px 30px rgba(34, 152, 93, .24);
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family-base);
+}
+
+.app-skip-link {
+  position: fixed;
+  z-index: 10000;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--green-800);
+  transform: translateY(-150%);
+}
+.app-skip-link:focus { transform: translateY(0); }
+
+.app-header {
+  border-bottom: 1px solid #e4ece7;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 8px 28px rgba(28,66,47,.06);
+  backdrop-filter: blur(16px);
+}
+.app-header .header-top {
+  min-height: 76px;
+  padding: 10px max(22px, calc((100% - 1180px) / 2));
+}
+.app-header .logo-area { gap: 11px; color: var(--gray-900); text-decoration: none; }
+.app-header .main-logo { width: 46px; height: 46px; }
+.app-brand-copy { display: grid; line-height: 1; }
+.app-brand-copy strong { font-family: var(--font-family-heading); font-size: 1.28rem; }
+.app-brand-copy small { margin-top: 5px; color: var(--green-700); font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.app-header-actions { display: flex; align-items: center; gap: 18px; }
+.app-home-link {
+  padding: 9px 15px;
+  border: 1px solid #dfeae3;
+  border-radius: 999px;
+  color: var(--green-700);
+  background: #fff;
+  font-size: .84rem;
+  font-weight: 700;
+}
+.app-home-link:hover { border-color: var(--green-200); background: var(--green-50); }
+.app-header .header-nav-row { padding: 0 16px 12px; border: 0; background: transparent; }
+.app-header .main-nav-pills { gap: 8px; padding: 0 12px; }
+.app-header .tab-item {
+  padding: 9px 17px;
+  border: 1px solid #e4ece7;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(27,73,52,.04);
+}
+.app-header .tab-item.active {
+  border-color: var(--green-600);
+  background: var(--green-600);
+  box-shadow: 0 7px 18px rgba(34,152,93,.2);
+}
+.app-header .auth-badge { gap: 11px; }
+.app-header .auth-name { color: var(--green-700); }
+.app-header .btn-login-trigger { box-shadow: 0 7px 18px rgba(34,152,93,.2); }
+
+.explorer-main {
+  max-width: 1220px;
+  min-height: calc(100vh - 220px);
+  padding: clamp(24px, 4vw, 46px) 22px;
+}
+.app-footer { padding: 20px 22px; background: #fff; border-top: 1px solid #e4ece7; }
+.app-footer-inner {
+  width: min(1180px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 auto;
+  color: var(--text-secondary);
+  font-size: .82rem;
+}
+.app-footer-inner a { color: var(--green-700); font-weight: 700; }
+
+.loading-placeholder-container { color: var(--text-secondary); }
+.login-modal { background: rgba(18, 57, 46, .58); }
+.login-box { border: 1px solid #e4ece7; box-shadow: 0 26px 70px rgba(18,57,46,.2); }
+.login-box h2 { color: var(--green-700); }
+
+#app-content .ug-container,
+#app-content .kur-container,
+#app-content .rk-container {
+  color: var(--gray-900);
+  font-family: var(--font-family-base);
+}
+#app-content .kur-header,
+#app-content .kur-sticky-bar,
+#app-content .kur-syll-doc,
+#app-content .kur-plan-detail,
+#app-content .rk-card,
+#app-content .ug-filters {
+  border-color: #e4ece7;
+  border-radius: 20px;
+  box-shadow: 0 8px 26px rgba(27,73,52,.055);
+}
+#app-content .kur-header-text h2,
+#app-content .kur-syll-doc-title h3,
+#app-content .kur-detail-head h3,
+#app-content .rk-school-title {
+  font-family: var(--font-family-heading) !important;
+}
+#app-content .kur-header-text h2,
+#app-content .kur-syll-doc-title h3,
+#app-content .kur-detail-head h3,
+#app-content .rk-top h2,
+#app-content .rk-meta,
+#app-content .kur-syll-kit-info h4 {
+  color: var(--gray-900);
+}
+#app-content .kur-tab.active,
+#app-content .kur-pill.active,
+#app-content .rk-tab.active,
+#app-content .rk-ctx-btn.active,
+#app-content .nav-btn.active,
+#app-content .btn-retry,
+#app-content .btn-zip,
+#app-content .kur-syll-kit-num {
+  border-color: var(--green-600);
+  background: var(--green-600);
+  box-shadow: 0 7px 18px rgba(34,152,93,.18);
+}
+#app-content .kur-tab:hover,
+#app-content .kur-pill:hover,
+#app-content .rk-ctx-btn:hover,
+#app-content .tab-link:hover,
+#app-content .btn-info-mini:hover {
+  color: var(--green-700);
+  border-color: var(--green-200);
+  background: var(--green-50);
+}
+#app-content .tab-link.active,
+#app-content .rk-btn-link,
+#app-content .rk-school-title,
+#app-content .rk-session-num,
+#app-content .kur-detail-label i {
+  color: var(--green-700);
+}
+#app-content .kur-search-box:focus-within,
+#app-content .rk-input:focus {
+  border-color: var(--green-500);
+  box-shadow: 0 0 0 3px rgba(53,189,117,.16);
+}
+#app-content .kur-syll-kit-card,
+#app-content .kur-plan-row,
+#app-content .ug-card {
+  border-color: #e4ece7;
+  border-radius: 16px;
+}
+#app-content .kur-syll-kit-head,
+#app-content .kur-syll-table th,
+#app-content .rk-table th {
+  background: #f2f8f3;
+  color: #40564c;
+}
+#app-content .kur-syll-kit-num,
+#app-content .kur-syll-doc-header { border-color: var(--green-500); }
+#app-content .rk-active-term-badge,
+#app-content .rk-stat-highlight,
+#app-content .rk-foot-total td,
+#app-content .rk-cycle-group th,
+#app-content .rk-cycle-hdr td {
+  background: var(--green-50) !important;
+  border-color: var(--green-200);
+}
+#app-content .rk-stat-highlight .rk-stat-num,
+#app-content .rk-total-val,
+#app-content .rk-cycle-group th,
+#app-content .rk-cycle-hdr td {
+  color: var(--green-700);
+}
+#app-content .rk-table-wrapper { border-color: #e4ece7; border-radius: 15px; }
+#app-content .rk-card { background: #fff; }
+#app-content .ug-card:hover { box-shadow: 0 12px 25px rgba(27,73,52,.12); }
+#app-content .ug-caption { color: #53675d; }
+
+@media (max-width: 720px) {
+  .app-header .header-top { min-height: 68px; padding: 8px 16px; }
+  .app-header-actions { gap: 8px; }
+  .app-home-link { padding: 8px 11px; font-size: .76rem; }
+  .app-header .header-nav-row { padding: 0 8px 10px; }
+  .app-header .main-nav-pills { justify-content: flex-start; }
+  .explorer-main { padding: 22px 14px; }
+  .app-footer-inner { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-theme *,
+  .app-theme *::before,
+  .app-theme *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

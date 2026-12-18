@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Aplikasi Siswa | Robopanda</title>
+  <meta name="description" content="Ruang belajar siswa Robopanda.">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/dmm6avtxd/image/upload/Robopanda-Education_zwx0bm.png">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-WCqy8R9WkXjQF5T3lLxMmPZzNwOqKvGvVQbSfDhC8c9aE1qY8uHkU3rJnFzN0pPZQ==" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="assets/css/style_explorer.css">
+  <link rel="stylesheet" href="assets/css/app-theme.css">
+</head>
+<body>
+  <a class="app-skip-link" href="#app-content">Lewati ke konten utama</a>
+  <header class="explorer-header app-header">
+    <div class="header-top">
+      <a class="logo-area" id="logo-reload" href="app.html" aria-label="Muat ulang aplikasi Robopanda">
+        <img src="https://res.cloudinary.com/dmm6avtxd/image/upload/Robopanda-Education_zwx0bm.png" alt="" class="main-logo">
+        <span class="app-brand-copy"><strong>robopanda</strong><small>ruang belajar</small></span>
+      </a>
+      <div class="app-header-actions">
+        <a class="app-home-link" href="index.html">Beranda</a>
+        <div class="nav-user-area" id="auth-area"></div>
+      </div>
+    </div>
+    <div class="header-nav-row">
+      <nav class="main-nav-pills" id="main-nav-categories" aria-label="Navigasi aplikasi"></nav>
+    </div>
+  </header>
+
+  <main class="explorer-main" id="app-content">
+    <div id="loading-placeholder" class="loading-placeholder-container">
+      <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Menyiapkan ruang belajar...
+    </div>
+  </main>
+
+  <div class="login-modal" id="modal-login" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="login-box">
+      <div class="login-box-logo">
+        <img src="https://res.cloudinary.com/dmm6avtxd/image/upload/Robopanda-Education_zwx0bm.png" alt="Logo Robopanda">
+      </div>
+      <h2 id="login-title">Halo Sahabat Panda! 🐼</h2>
+      <p class="login-box-sub">Masuk untuk melihat misi dan hasil karya kelasmu.</p>
+      <div class="form-group">
+        <label for="login-email">Email terdaftar</label>
+        <input type="email" id="login-email" placeholder="contoh@email.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="Masukkan password" autocomplete="current-password">
+      </div>
+      <div class="form-group form-group-remember">
+        <label class="remember-label" for="login-remember">
+          <input type="checkbox" id="login-remember" checked>
+          <span>Ingat saya di perangkat ini</span>
+        </label>
+      </div>
+      <button id="btn-do-login" class="btn-login-trigger">Masuk Sekarang</button>
+      <button id="btn-close-login" class="btn-close-login">Nanti Saja</button>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div class="app-footer-inner">
+      <span>Robopanda · Ruang belajar siswa</span>
+      <a href="index.html">Kembali ke beranda <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/index.js?v=8.8"></script>
+</body>
+</html>

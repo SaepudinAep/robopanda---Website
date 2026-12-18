@@ -65,15 +65,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
   transform: translateY(-150%);
 }
 .skip-link:focus { transform: translateY(0); }
-.preview-strip {
-  padding: 7px 16px;
-  color: #624414;
-  background: #fff2cc;
-  text-align: center;
-  font-size: .75rem;
-  font-weight: 700;
-  letter-spacing: .08em;
-}
 
 .site-header {
   position: sticky;
@@ -279,7 +270,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
 }
 @media (max-width: 420px) {
   .container { width: calc(100% - 30px); }
-  .preview-strip { font-size: .67rem; }
   .hero h1 { font-size: clamp(2.25rem, 11vw, 3rem); }
   .hero-art { min-height: 310px; }
   .art-sun { width: 230px; height: 230px; }
