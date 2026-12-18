@@ -182,3 +182,82 @@ create index if not exists idx_leads_status          on public.leads (status, cr
 > Catatan: `level_id` menghubungkan program ke tabel `levels` yang sudah ada agar konsisten
 > dengan data kurikulum. `highlights` memakai `text[]` (bisa juga `jsonb` bila butuh struktur).
 
+---
+
+## 5. RLS & keamanan
+
+Prinsip: **publik hanya baca yang published**, **tulis hanya role berwenang**, **`leads`
+hanya insert publik (tanpa baca)**.
+
+### 5.1 Policies (DRAFT)
+
+```sql
+-- Aktifkan RLS di semua tabel
+alter table public.landing_settings     enable row level security;
+alter table public.landing_programs     enable row level security;
+alter table public.landing_faqs         enable row level security;
+alter table public.landing_testimonials enable row level security;
+alter table public.landing_partners     enable row level security;
+alter table public.leads                enable row level security;
+
+-- --- Baca publik: hanya baris yang sudah dipublikasikan ---
+create policy "program baca published"    on public.landing_programs
+  for select using (is_published = true);
+create policy "faq baca published"        on public.landing_faqs
+  for select using (is_published = true);
+create policy "testimoni baca published"  on public.landing_testimonials
+  for select using (is_published = true and consent_obtained = true);
+create policy "mitra baca published"      on public.landing_partners
+  for select using (is_published = true);
+create policy "pengaturan baca publik"    on public.landing_settings
+  for select using (true);  -- hanya berisi konfigurasi publik (hero, WA, SEO)
+
+-- --- Kelola penuh: super_admin (semua baris, termasuk draft) ---
+create policy "program kelola admin"    on public.landing_programs
+  for all using (public.current_user_role() = 'super_admin')
+  with check (public.current_user_role() = 'super_admin');
+create policy "faq kelola admin"        on public.landing_faqs
+  for all using (public.current_user_role() = 'super_admin')
+  with check (public.current_user_role() = 'super_admin');
+create policy "testimoni kelola admin"  on public.landing_testimonials
+  for all using (public.current_user_role() = 'super_admin')
+  with check (public.current_user_role() = 'super_admin');
+create policy "mitra kelola admin"      on public.landing_partners
+  for all using (public.current_user_role() = 'super_admin')
+  with check (public.current_user_role() = 'super_admin');
+create policy "pengaturan kelola admin" on public.landing_settings
+  for all using (public.current_user_role() = 'super_admin')
+  with check (public.current_user_role() = 'super_admin');
+
+-- --- Leads: publik hanya boleh INSERT (form), wajib consent ---
+create policy "publik kirim lead" on public.leads
+  for insert with check (consent = true);
+create policy "staf baca lead" on public.leads
+  for select using (public.current_user_role() in ('super_admin','pic'));
+create policy "staf update lead" on public.leads
+  for update using (public.current_user_role() in ('super_admin','pic'))
+  with check (public.current_user_role() in ('super_admin','pic'));
+-- Tidak ada policy DELETE untuk anon; hapus/arsip hanya super_admin (tambahkan bila perlu).
+```
+
+### 5.2 Matriks akses ringkas
+
+| Tabel | Anon / Guest | Student / Teacher | Pic | Super Admin |
+|---|---|---|---|---|
+| `landing_*` (konten) | SELECT published | SELECT published | SELECT published | **ALL** |
+| `landing_settings` | SELECT | SELECT | SELECT | **ALL** |
+| `leads` | INSERT (consent) | ⛔ | SELECT/UPDATE | SELECT/UPDATE (+DELETE) |
+
+### 5.3 Catatan keamanan penting
+
+1. **Jangan taruh `api_secret`/service-role key di browser.** Publishable key boleh; secret
+   tidak. Pengiriman notifikasi lead (email/WA) harus lewat **Edge Function / server-side**.
+2. **Proteksi spam** `leads`: RLS tidak bisa rate-limit. Tambahkan **CAPTCHA** (mis. hCaptcha)
+   dan/atau Edge Function dengan rate-limit per IP sebelum `insert`.
+3. **Persetujuan privasi**: form `leads` wajib punya checkbox consent; testimoni yang memuat
+   foto/nama anak hanya tayang bila `consent_obtained = true` (sudah dipaksa di policy).
+4. **Uji dengan role nyata** (anon, student, teacher, pic, super_admin). Filter menu di browser
+   **bukan** kontrol akses — RLS-lah yang menentukan.
+5. **`current_user_role()` SECURITY DEFINER** harus `search_path` tetap (sudah diset) agar aman.
+
+
