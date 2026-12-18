@@ -29,3 +29,169 @@ Landing page harus menjawab 3 pertanyaan dalam 5 detik pertama:
 3. **Apa langkah saya selanjutnya?** (Daftar / Trial / Konsultasi via WhatsApp)
 
 Saat ini ketiga hal itu **belum terlihat di atas layar (above the fold)**.
+
+---
+
+## 2. Temuan (kekuatan + masalah)
+
+### ✅ Yang sudah bagus (pertahankan)
+- **Sistem desain rapi** berbasis design tokens (warna, spasi, radius, shadow, transisi) — mudah dikembangkan.
+- **Identitas visual kuat & ramah anak**: hijau, maskot panda, emoji level (🧩 ⚙️ 🤖), font `Fredoka One` yang playful.
+- **Kurikulum berjenjang** (Kiddy → Beginner → Robotic) sudah jadi diferensiasi yang oke — sayangnya belum dijual sebagai "program".
+- **Ada bukti karya** (galeri/misi) — aset kepercayaan yang sangat berharga untuk orang tua.
+- Sudah ada perhatian aksesibilitas dasar (`aria-label`, focus-visible, prefers-reduced-motion).
+
+### ⚠️ Masalah utama (kenapa terasa "belum seperti landing page")
+1. **Tidak ada hero / value proposition.** Yang paling menonjol hanya sapaan + kolom pencarian. Pengunjung baru tidak tahu jualannya apa.
+2. **Tidak ada CTA konversi yang jelas.** Satu-satunya aksi adalah "Login Siswa" (untuk siswa lama). Tidak ada "Daftar", "Coba Gratis", atau "Konsultasi WhatsApp".
+3. **Menu internal membingungkan pengunjung.** Tab **Rekap** dan **Kurikulum** adalah fitur aplikasi yang di-*role-gate*; untuk tamu ini jadi *clutter* yang tidak relevan.
+4. **Tidak ada bukti sosial (social proof).** Belum ada testimoni orang tua, logo sekolah mitra, jumlah siswa, penghargaan, atau rating.
+5. **Konten sepenuhnya bergantung database.** Tidak ada blok statis → **buruk untuk first impression & SEO** (crawler/JS gagal = halaman kosong).
+6. **SEO tipis.** Meta basic saja; belum ada `canonical`, `sitemap.xml`, `robots.txt`, dan **structured data** (`EducationalOrganization`, `Course`). `og:url` masih typo: `robopanda-educasi.id` (mestinya konsisten).
+7. **Performa & CLS.** Load banyak query Supabase berantai (waterfall) + Font Awesome penuh + skeleton→konten (layout shift). Untuk pengunjung pertama ini terasa lambat.
+8. **Konsistensi brand.** `learning.html`/`scratch` memakai oranye & biru, beda dari beranda hijau.
+9. **Navigasi kartu horizontal** menyembunyikan konten (butuh swipe) — kurang ideal untuk pengunjung baru di desktop.
+10. **Belum ada halaman pendukung wajib**: Tentang/Profil, Program & Harga, Jadwal/Lokasi, Kontak, FAQ, Kebijakan Privasi.
+
+---
+
+## 3. Struktur yang disarankan (blueprint landing page)
+
+Urutan section ini terbukti menaikkan konversi pada bisnis edukasi. Lihat implementasi
+persisnya di **`landing-proposal.html`**.
+
+```
+1. NAVBAR sticky        → Logo + Program + Cara Belajar + Galeri + Testimoni + FAQ
+                          + tombol [Masuk] (ke aplikasi) + [Konsultasi] (WhatsApp)
+2. HERO (above fold)    → Eyebrow + Headline manfaat + subheadline + 2 CTA
+                          + visual maskot/robot + microcopy kepercayaan
+3. TRUST BAR / STATS    → "500+ siswa • 3 jenjang • 120+ karya • 4.9/5"
+4. PROGRAM / JENJANG    → 3 kartu: Kiddy, Beginner, Robotic (usia, capaian, CTA)
+5. CARA BELAJAR         → 4 langkah: Konsultasi → Trial → Belajar per jenjang → Pameran Karya
+6. GALERI HASIL KARYA   → grid karya siswa (social proof visual) + "Lihat semua"
+7. KENAPA ROBOPANDA    → 4 keunggulan (kurikulum, guru, kelas kecil, sertifikat)
+8. TESTIMONI            → 3 kutipan orang tua/siswa
+9. FAQ                  → accordion (biaya, usia, lokasi, jadwal, coba gratis)
+10. CTA PENUTUP         → blok konversi besar + WhatsApp + Daftar
+11. FOOTER              → logo, tautan, kontak, sosial, legal
+```
+
+**Aturan praktis:**
+- Maksimal **1 pesan utama** per section; 1 aksi utama (WhatsApp/Daftar) diulang 3–4 kali.
+- **Semua konten kunci harus ada versi statisnya** (headline, program, testimoni) supaya tetap tampil walau Supabase lambat.
+- **Pisahkan dua audiens:** pengunjung baru (landing) vs siswa lama (aplikasi). Tombol "Masuk" mengarah ke `index.html` aplikasi; jangan jadikan dashboard sebagai beranda pemasaran.
+
+---
+
+## 4. Saran perbaikan konkret
+
+### Prioritas tinggi (impact besar, cepat)
+- **Tambah hero + CTA konversi** (WhatsApp + form minat). Ini perubahan terbesar.
+- **Tambahkan social proof**: 3 testimoni, statistik, logo sekolah mitra.
+- **Sediakan konten statis fallback** untuk headline & program agar tidak bergantung DB.
+- **Perbaiki SEO**: `canonical`, `og:url` yang benar, `sitemap.xml`, `robots.txt`, JSON-LD `EducationalOrganization` + `Course`.
+- **Pisahkan "Masuk"** menjadi tombol sekunder; jadikan "Konsultasi/Daftar" tombol utama.
+
+### Prioritas sedang
+- **Seragamkan brand** `learning.html` & `scratch/` ke palet hijau + `Fredoka/Roboto`.
+- **Pisahkan CSS** per halaman (landing vs aplikasi) agar tidak saling bentrok.
+- **Ganti kartu horizontal** menjadi grid responsif di desktop untuk penemuan konten.
+- **Lazy-load gambar** galeri + `loading="lazy"`, optimalkan Cloudinary (`f_auto,q_auto` — sudah ada helper).
+
+### Prioritas jangka panjang
+- **Halaman terpisah**: Tentang, Program & Harga, Jadwal & Lokasi, Kontak, FAQ, Kebijakan Privasi.
+- **Analytics & A/B test** headline/CTA (GA4 / Plausible).
+- **Blog/edukasi** untuk SEO (artikel "manfaat robotik untuk anak", dll).
+- **Form pendaftaran** terhubung Supabase (`leads` table) + notifikasi email/WA.
+
+---
+
+## 5. Referensi website yang WAJIB dijadikan acuan
+
+### A. Kompetitor / sejenis di Indonesia (contoh nyata model bisnis)
+| Website | Pelajari apa |
+|---|---|
+| https://kodingnext.com | Struktur landing sekolah coding/robotik anak: hero, program, jadwal trial, testimoni — sangat relevan |
+| https://timedoor.net | Cara menjual kelas coding/robotik ke orang tua + CTA trial |
+| https://www.algorithmics.id | Kurikulum berjenjang & penjelasan program yang jelas |
+| https://codepolitan.com | Layout edukasi teknologi, kategori & CTA |
+| https://www.ruangguru.com | Kejelasan value proposition, CTA "Coba Gratis", trust bar |
+| https://www.zenius.net | Copywriting manfaat & segmentasi audiens |
+| https://sekolah.mu | Desain ramah orang tua, program berjenjang |
+| https://www.kelaspintar.id | Struktur produk edukasi & paket |
+
+### B. Robotik/STEM anak kelas dunia (desain & messaging)
+| Website | Pelajari apa |
+|---|---|
+| https://www.makewonder.com | "Playful premium" untuk robotik anak — hero ceria, produk, kurikulum |
+| https://sphero.com | Landing produk bersih, benefit-driven, CTA jelas |
+| https://makeblock.com | Showcase produk robotik + edukasi, galeri proyek |
+| https://ozobot.com | Penjelasan jenjang (K–12) & pembelajaran bertahap |
+| https://edu.lego.com | Struktur kurikulum per usia & "learning through play" |
+| https://kubo.education | Robotik untuk usia dini, tone ramah guru/orang tua |
+| https://www.tynker.com | Gamifikasi belajar anak + dashboard progres |
+| https://code.org | Onboarding & aksesibilitas kelas dunia |
+
+### C. Playful & gamified learning (untuk nuansa ceria tapi rapi)
+| Website | Pelajari apa |
+|---|---|
+| https://www.duolingo.com | Gamifikasi, microcopy ramah, ilustrasi playful |
+| https://www.khanacademy.org | Hirarki konten & aksesibilitas |
+| https://scratch.mit.edu | Komunitas karya anak (inspirasi galeri hasil karya) |
+
+### D. Inspirasi desain & konversi (best practice komposisi)
+| Website | Pelajari apa |
+|---|---|
+| https://stripe.com | Hierarki visual, kejelasan CTA, tipografi |
+| https://vercel.com | Hero bersih, kontras, performa |
+| https://linear.app | Rapi, spacing, micro-interaction |
+| https://land-book.com | Galeri contoh landing page per industri (cari: education, kids) |
+| https://www.awwwards.com | Referensi visual premium |
+| https://unbounce.com | Prinsip copywriting & CTA landing page |
+
+> **Cara pakai referensi:** jangan jiplak mentah. Ambil (1) *struktur* dari kategori A,
+> (2) *tone visual playful-premium* dari B & C, dan (3) *kualitas eksekusi* dari D.
+> Cocokkan semua ke brand Robopanda (hijau + panda + Fredoka).
+
+
+---
+
+## 6. Contoh nyata — `landing-proposal.html`
+
+Saya sudah membuat prototipe landing page lengkap dan **siap dibuka** (HTML + CSS inline,
+tanpa build step, mengikuti brand & font yang sudah kamu pakai):
+
+- **Cara buka:** klik dua kali `landing-proposal.html`, atau jalankan server statis lalu buka
+  `http://localhost:PORT/landing-proposal.html`.
+- Isinya sudah mengimplementasikan semua section di atas (navbar → hero → stats → program →
+  cara belajar → galeri → keunggulan → testimoni → FAQ → CTA → footer).
+- Tombol **"Masuk"** mengarah ke `index.html` (aplikasi siswa yang sudah ada).
+- Tombol **"Konsultasi"** mengarah ke WhatsApp (ganti nomornya di `href="https://wa.me/..."`).
+- Responsif (mobile-first), aksesibel (semantic HTML, `aria`, focus state, reduced-motion).
+
+### Langkah memakai prototipe ini di produksi
+1. Buka `landing-proposal.html`, cek di HP & desktop.
+2. Ganti data dummy: nomor WhatsApp, jumlah siswa, testimoni asli, logo sekolah mitra,
+   dan gambar galeri (bisa ambil dari Supabase/Cloudinary).
+3. Bila cocok, jadikan ini **`index.html` baru** (landing), lalu pindahkan dashboard
+   Explorer ke halaman terpisah (mis. `app.html` / `dashboard.html`).
+4. Tambahkan `sitemap.xml`, `robots.txt`, dan JSON-LD.
+
+---
+
+## 7. Checklist rilis (definition of done)
+- [ ] Hero menjelaskan produk dalam ≤ 7 kata + 1 subheadline.
+- [ ] Ada ≥ 2 CTA konversi (WhatsApp & Daftar) yang terlihat di layar pertama.
+- [ ] Ada social proof (statistik + testimoni + logo mitra).
+- [ ] Konten kunci tampil walau Supabase gagal (ada versi statis).
+- [ ] Lolos cek mobile (360px) & desktop (1440px).
+- [ ] Lolos Lighthouse: Performance & Accessibility ≥ 90.
+- [ ] `og:url` / `canonical` benar, ada `sitemap.xml` + `robots.txt` + JSON-LD.
+- [ ] Brand `learning.html` & `scratch/` disamakan (opsional tapi disarankan).
+
+---
+
+*Dibuat sebagai bahan diskusi. Semua "data" di `landing-proposal.html` adalah contoh (placeholder)
+dan harus diganti dengan data asli Robopanda sebelum dipublikasikan.*
+
+

@@ -60,6 +60,7 @@ Penyaringan berdasarkan role di browser membantu mengatur tampilan, tetapi bukan
 | [`modules/EVALUASI-MODUL-REKAP-ABSENSI.md`](modules/EVALUASI-MODUL-REKAP-ABSENSI.md) | Audit modul Rekap Absensi, termasuk catatan implementasi dan risiko yang ditemukan saat audit. |
 | [`database/LAPORAN-DATABASE-SUPABASE.md`](database/LAPORAN-DATABASE-SUPABASE.md) | Hasil studi database pada tanggal yang tercantum di dalam dokumen; angka dan statusnya bersifat snapshot. |
 | [`website/REVIEW-LANDING-PAGE.md`](website/REVIEW-LANDING-PAGE.md) | Review kondisi landing page serta rekomendasi pengembangannya. |
+| [`website/landing-proposal.html`](website/landing-proposal.html) | Prototipe landing page (contoh nyata) sesuai rekomendasi di atas. |
 | [`_legacy/`](../_legacy/) | Arsip kode lama dan snapshot. Jangan jadikan sumber perubahan fitur aktif; lihat [catatan arsip](legacy/README.md). |
 | `explorer.html` | URL lama yang langsung mengalihkan pengguna ke `index.html`. |
 | `CNAME` | Nama domain kustom untuk hosting statis. |
