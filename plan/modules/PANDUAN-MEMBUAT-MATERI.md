@@ -312,7 +312,7 @@ Ini bagian yang paling sering gagal:
 | [`templates/materi-private-template.csv`](templates/materi-private-template.csv) | Tabel `materi_private` (program private) |
 
 Kolom `id` boleh kosong (insert); isi `id` bila ingin **update** baris yang sudah ada. Kolom `version`
-diisi `1.0`, `version_notes`/`detail` boleh kosong.
+diisi `1.0`, `version_notes`/`detail` boleh kosong, dan `pdf_url` opsional (lihat §11).
 
 ### 10.5 Checklist impor
 
@@ -326,5 +326,102 @@ diisi `1.0`, `version_notes`/`detail` boleh kosong.
 - [ ] Cek hasil: jumlah inserted/updated/skipped + daftar baris gagal.
 - [ ] Verifikasi tampilan modul (Silabus + Lesson Plan) setelah import.
 - [ ] Jangan pernah menaruh service-role key di file repo/browser; impor massal lewat server/script lokal.
+
+---
+
+## 11. Lampiran PDF opsional per materi
+
+**Status:** tampilan sudah disiapkan di modal detail Explorer (`modules/explorer-module.js`), membaca
+kolom `pdf_url`. Selama kolom/file belum ada, blok "Materi PDF" otomatis tersembunyi (null-safe).
+
+### 11.1 Skema (draft migrasi — uji di staging)
+
+```sql
+alter table public.materi         add column if not exists pdf_url text;
+alter table public.materi_private add column if not exists pdf_url text;
+
+comment on column public.materi.pdf_url is
+  'URL/ path PDF lampiran opsional. Kosong = tidak ditampilkan.';
+comment on column public.materi_private.pdf_url is
+  'URL/ path PDF lampiran opsional. Kosong = tidak ditampilkan.';
+```
+
+Tidak perlu index: hanya dibaca bersama baris materi.
+
+### 11.2 Pilihan penyimpanan file
+
+| Opsi | Cara | Nilai plus | Catatan |
+|---|---|---|---|
+| **Supabase Storage** (rekomendasi) | Bucket `materi-pdf`, upload dari Admin | RLS, kuota terukur, URL publik rapi | Bucket publik = siapa pun dengan link bisa buka |
+| **Repo statis** `assets/pdf/` | Commit file, simpan path relatif | Tanpa setup, ikut versi repo | Repo membengkak; setiap ganti PDF harus commit/deploy |
+| **Cloudinary `raw/upload`** | Upload PDF ke Cloudinary | CDN cepat | Delivery PDF/ZIP sering **dinonaktifkan** di akun; preset `robopanda-preset` mungkin hanya menerima gambar |
+
+Contoh setup bucket + policy (draft, sesuaikan role):
+
+```sql
+insert into storage.buckets (id, name, public)
+values ('materi-pdf', 'materi-pdf', true)
+on conflict (id) do nothing;
+
+-- Baca publik (bucket publik sudah otomatis); tulis hanya super_admin
+create policy "pdf baca publik" on storage.objects
+  for select using (bucket_id = 'materi-pdf');
+
+create policy "pdf tulis admin" on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'materi-pdf'
+    and exists (select 1 from public.user_profiles p
+                where p.id = auth.uid() and p.role = 'super_admin')
+  );
+
+create policy "pdf ubah admin" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'materi-pdf'
+         and exists (select 1 from public.user_profiles p
+                     where p.id = auth.uid() and p.role = 'super_admin'));
+```
+
+> Jika PDF tidak boleh diakses publik: buat bucket **private**, lalu sediakan **signed URL** berumur
+> pendek lewat Edge Function. Konsekuensinya modal tidak bisa menyimpan URL permanen dan pratinjau
+> harus meminta URL baru setiap kali dibuka.
+
+### 11.3 Alur upload → tampil
+
+1. Upload PDF (Admin/Supabase Storage) → dapat URL publik, mis.
+   `https://<project>.supabase.co/storage/v1/object/public/materi-pdf/<file>.pdf`.
+2. Isi kolom `pdf_url` pada baris materi terkait (SQL/admin). Boleh juga path relatif `assets/pdf/...`.
+3. Modul Explorer mengambil `select('*')`, sehingga `pdf_url` ikut tanpa ubah query.
+4. Modal menampilkan tombol **Buka PDF** (tab baru) + **Pratinjau** (iframe dimuat hanya saat diklik).
+5. Kosongkan `pdf_url` untuk menyembunyikan blok.
+
+### 11.4 Perilaku UI yang sudah diimplementasikan
+
+- Blok `#modal-pdf-block` tersembunyi selama `pdf_url` kosong/invalid.
+- URL divalidasi hanya `http(s)` (menolak mis. `javascript:`), memakai `new URL`.
+- Tombol **Buka PDF** memakai `target="_blank"` + `rel="noopener noreferrer"`.
+- **Pratinjau** membuat `<iframe loading="lazy">` hanya ketika diklik (hemat kuota & tidak memperlambat modal).
+- Ganti materi dalam modal yang sama akan mereset pratinjau (tidak ada PDF "nyangkut").
+
+**Catatan mobile:** iframe PDF tidak konsisten di iOS Safari / sebagian browser Android (blank atau
+terunduh). Karena itu tombol "Buka PDF" adalah jalur utama; pratinjau hanya pelengkap.
+
+### 11.5 Kurikulum (Lesson Plan)
+
+Tab Lesson Plan memakai `select` kolom eksplisit. Untuk menampilkan PDF di sana, tambahkan `pdf_url`
+ke select materi/materi_private **setelah** kolom dibuat, lalu render tombol di header RPP
+(`renderPlanDetail`). Jangan menambah kolom ke `select` sebelum migrasi dijalankan — query akan gagal
+dan seluruh modul error.
+
+### 11.6 Checklist
+
+- [ ] Migrasi `pdf_url` diuji di staging (kedua tabel).
+- [ ] Bucket/objek storage & policy diuji dengan role nyata (anon, student, super_admin).
+- [ ] PDF ≤ 10 MB, sudah dikompres, nama file unik/berversi (hindari cache lama).
+- [ ] URL diisi hanya `http(s)`; tidak ada PDF sensitif di bucket publik.
+- [ ] Uji modal di desktop + HP (tombol buka harus tetap bekerja walau pratinjau gagal).
+- [ ] Kosongkan `pdf_url` bila lampiran dicabut.
+- [ ] Pertimbangkan audit ringan (mis. `activity_logs`) saat mengganti lampiran.
+
 
 

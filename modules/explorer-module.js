@@ -83,6 +83,11 @@ export async function initExplorer(container, userProfile) {
                 <div class="modal-body">
                     <div class="content-block"><h3>Deskripsi Robot</h3><p id="modal-description" class="modal-description-text"></p></div>
                     <div class="content-block"><h3>Rencana Pembelajaran</h3><div id="modal-detail" class="detail-text"></div></div>
+                    <div class="content-block" id="modal-pdf-block" hidden>
+                        <h3>Materi PDF</h3>
+                        <p class="modal-pdf-note">Lampiran PDF untuk materi ini (opsional).</p>
+                        <div id="modal-pdf" class="modal-pdf"></div>
+                    </div>
                     <div style="margin-top: 20px; text-align: center;">
                         <button id="btn-modal-to-gallery" class="btn-login-trigger" onclick="const m=document.getElementById('modal-explorer');if(m)m.classList.remove('active');document.body.style.overflow='';if(window.loadModule){window.loadModule('gallery-module');}">
                             <i class="fa-solid fa-camera"></i> Lihat Galeri Hasil Karya
@@ -429,6 +434,70 @@ function setupEventListeners() {
     bindExplorerKeyboard();
 }
 
+// --- Lampiran PDF (opsional; kolom `pdf_url` di materi / materi_private) ---
+function resolvePdfUrl(raw) {
+    const url = String(raw || '').trim();
+    if (!url) return null;
+    try {
+        const parsed = new URL(url, window.location.href);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+        return parsed.href;
+    } catch (e) {
+        return null;
+    }
+}
+
+function renderModalPdf(rawUrl, title) {
+    const block = document.getElementById('modal-pdf-block');
+    const host = document.getElementById('modal-pdf');
+    if (!block || !host) return;
+
+    // Reset supaya lampiran materi sebelumnya tidak terbawa
+    while (host.firstChild) host.removeChild(host.firstChild);
+    block.hidden = true;
+
+    const url = resolvePdfUrl(rawUrl);
+    if (!url) return;
+
+    const actions = document.createElement('div');
+    actions.className = 'modal-pdf-actions';
+
+    const openLink = document.createElement('a');
+    openLink.className = 'modal-pdf-btn primary';
+    openLink.href = url;
+    openLink.target = '_blank';
+    openLink.rel = 'noopener noreferrer';
+    openLink.innerHTML = '<i class="fa-solid fa-file-pdf"></i> Buka PDF';
+    actions.appendChild(openLink);
+
+    const frameWrap = document.createElement('div');
+    frameWrap.className = 'modal-pdf-frame-wrap';
+    frameWrap.hidden = true;
+
+    const previewBtn = document.createElement('button');
+    previewBtn.type = 'button';
+    previewBtn.className = 'modal-pdf-btn';
+    previewBtn.setAttribute('aria-expanded', 'false');
+    previewBtn.innerHTML = '<i class="fa-solid fa-eye"></i> Pratinjau';
+    previewBtn.addEventListener('click', () => {
+        if (!frameWrap.firstChild) {
+            const frame = document.createElement('iframe');
+            frame.className = 'modal-pdf-frame';
+            frame.src = url;
+            frame.title = 'Pratinjau PDF ' + (title || 'materi');
+            frame.loading = 'lazy';
+            frameWrap.appendChild(frame);
+        }
+        frameWrap.hidden = !frameWrap.hidden;
+        previewBtn.setAttribute('aria-expanded', String(!frameWrap.hidden));
+    });
+    actions.appendChild(previewBtn);
+
+    host.appendChild(actions);
+    host.appendChild(frameWrap);
+    block.hidden = false;
+}
+
 // Tetap global agar onclick di HTML string kartu bisa memanggilnya
 window.openModalExplorer = async (materiId, tanggal, source) => {
     const modal = document.getElementById("modal-explorer");
@@ -485,6 +554,9 @@ window.openModalExplorer = async (materiId, tanggal, source) => {
     const descEl = document.getElementById("modal-description");
     if (descEl) descEl.textContent = merged.deskripsi || merged.description || "Belum ada deskripsi untuk robot ini.";
     if (document.getElementById("modal-detail")) document.getElementById("modal-detail").textContent = merged.detail || "Detail misi sedang disiapkan.";
+
+    // Lampiran PDF opsional — tampil hanya bila kolom `pdf_url` terisi
+    renderModalPdf(merged.pdf_url, merged.judul || merged.title);
 
     if (modal) modal.classList.add("active");
     document.body.style.overflow = "hidden";

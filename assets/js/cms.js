@@ -4,8 +4,8 @@
  * Pembaca konten landing page (published-only + fallback statis).
  *
  * Prinsip:
- *  - Hanya membaca setting `is_public = true` dan konten `is_published = true`
- *    (+ `consent_obtained` untuk testimoni).
+ *  - Hanya membaca setting `is_public = true` dan konten `is_published = true`.
+ *    RLS dan constraint database mewajibkan persetujuan untuk testimoni terbit.
  *  - Bila Supabase gagal/kosong, kembalikan FALLBACK statis agar halaman tetap tampil.
  *  - JANGAN membaca tabel `leads` dari halaman publik.
  *  - Selalu escape teks (escapeHtml di utils.js) sebelum render ke innerHTML.
@@ -80,7 +80,7 @@ export async function getFaqs() {
 
 export async function getTestimonials() {
     const rows = await safeSelect('landing_testimonials',
-        supabase.from('landing_testimonials').select('id,quote,author_name,author_role,rating,avatar_url').eq('is_published', true).eq('consent_obtained', true).order('order_index', { ascending: true }));
+        supabase.from('landing_testimonials').select('id,quote,author_name,author_role,rating,avatar_url').eq('is_published', true).order('order_index', { ascending: true }));
     return rows ?? FALLBACK.testimonials;
 }
 

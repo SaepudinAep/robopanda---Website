@@ -63,6 +63,7 @@ Penyaringan berdasarkan role di browser membantu mengatur tampilan, tetapi bukan
 | [`modules/EVALUASI-MODUL-KURIKULUM.md`](modules/EVALUASI-MODUL-KURIKULUM.md) | Evaluasi dan usulan pengembangan modul Kurikulum. |
 | [`modules/EVALUASI-MODUL-REKAP-ABSENSI.md`](modules/EVALUASI-MODUL-REKAP-ABSENSI.md) | Audit modul Rekap Absensi, termasuk catatan implementasi dan risiko yang ditemukan saat audit. |
 | [`modules/PANDUAN-MEMBUAT-MATERI.md`](modules/PANDUAN-MEMBUAT-MATERI.md) | Panduan field, format RPP, dan contoh SQL untuk menambah materi sekolah/private sesuai cara kerja modul Kurikulum (read-only). |
+| [`modules/OVERVIEW-UPLOAD-FOTO-GALERI.md`](modules/OVERVIEW-UPLOAD-FOTO-GALERI.md) | Overview & kendala fitur upload foto galeri; modul galeri saat ini read-only dan belum ada jalur tulis. |
 | [`database/LAPORAN-DATABASE-SUPABASE.md`](database/LAPORAN-DATABASE-SUPABASE.md) | Hasil studi database pada tanggal yang tercantum di dalam dokumen; angka dan statusnya bersifat snapshot. |
 | [`website/REVIEW-LANDING-PAGE.md`](website/REVIEW-LANDING-PAGE.md) | Review kondisi landing page serta rekomendasi pengembangannya. |
 | [`website/landing-proposal.html`](website/landing-proposal.html) | Prototipe landing page (contoh nyata) sesuai rekomendasi di atas. |

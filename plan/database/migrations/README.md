@@ -35,6 +35,8 @@ memverifikasi pengaturan proyek tersebut. Helper dipanggil dari policy, bukan un
 
 - Anon hanya membaca setting `is_public = true`, konten yang sudah dipublikasikan, serta testimoni
   yang memiliki persetujuan.
+- Persetujuan testimoni tidak diberikan sebagai kolom SELECT ke anon; database melindunginya dengan
+  RLS dan menolak publikasi testimoni tanpa consent.
 - Anon tidak dapat membaca leads; pengiriman lead harus menyertakan `consent = true`. Nilai sumber
   dan status awal dipaksakan server menjadi `landing` dan `baru`.
 - `super_admin` dapat mengelola konten termasuk draft; `pic` dapat membaca dan mengubah status lead,
@@ -42,6 +44,8 @@ memverifikasi pengaturan proyek tersebut. Helper dipanggil dari policy, bukan un
 - Trigger memperbarui `updated_at` saat konten diubah.
 - Jika landing nanti melakukan join/baca langsung ke `public.levels`, pastikan grant dan policy RLS
   tabel itu mengizinkan data yang memang perlu ditampilkan. Migrasi ini tidak mengubah akses `levels`.
+- Insert leads dari `anon` belum memiliki rate limit/CAPTCHA. Sebelum produksi, pertimbangkan
+  memindahkan pengiriman ke Edge Function dengan proteksi anti-spam dan mencabut insert langsung anon.
 - Jangan menaruh service-role key di browser. Notifikasi leads harus diproses lewat server/Edge Function.
 
 File SQL ini hanya menyiapkan lapisan database; tidak memasukkan data konten dan tidak dengan

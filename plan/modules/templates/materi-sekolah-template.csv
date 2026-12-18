@@ -1,4 +1,4 @@
-id,title,description,level_kode,kit_kode,order_index,image_url,alokasi_waktu,tujuan_pembelajaran,alat_bahan,kegiatan_apersepsi,kegiatan_inti,kegiatan_penutup,indikator_penilaian,version,version_notes,detail
+id,title,description,level_kode,kit_kode,order_index,image_url,alokasi_waktu,tujuan_pembelajaran,alat_bahan,kegiatan_apersepsi,kegiatan_inti,kegiatan_penutup,indikator_penilaian,version,version_notes,detail,pdf_url
 ,"Nama Robot Baru","Deskripsi singkat untuk kartu & silabus (150 karakter pertama paling penting).","Robotic","Wedo_Plus",10,"https://res.cloudinary.com/dmm6avtxd/image/upload/v0000000000/robot-baru.jpg","90 menit (1 sesi)","Peserta mengenal komponen utama
 Peserta merakit robot sesuai instruksi","Kit robot
 Laptop + aplikasi","Salam dan tanya kabar
@@ -6,4 +6,4 @@ Demonstrasi singkat robot","Bagikan kit per 2 siswa
 Pandu perakitan langkah 1-5
 Uji coba dan perbaikan","Refleksi singkat
 Rapikan kit","Menyebutkan 3 komponen utama
-Merakit sesuai instruksi","1.0",,
+Merakit sesuai instruksi","1.0",,,

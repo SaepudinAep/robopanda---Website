@@ -1708,3 +1708,70 @@ button {
   accent-color: var(--primary);
   cursor: pointer;
 }
+
+/* =========================================
+   Lampiran PDF (modal detail materi)
+   ========================================= */
+.modal-pdf-note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.modal-pdf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.modal-pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--green-200);
+  background: var(--white);
+  color: var(--green-700);
+  font-family: var(--font-family-base);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.modal-pdf-btn:hover,
+.modal-pdf-btn:focus-visible {
+  background: var(--green-50);
+  border-color: var(--green-500);
+  outline: none;
+}
+
+.modal-pdf-btn.primary {
+  background: var(--green-500);
+  border-color: var(--green-500);
+  color: var(--white);
+}
+
+.modal-pdf-btn.primary:hover,
+.modal-pdf-btn.primary:focus-visible {
+  background: var(--green-600);
+  border-color: var(--green-600);
+}
+
+.modal-pdf-frame-wrap {
+  margin-top: var(--space-3);
+}
+
+.modal-pdf-frame {
+  width: 100%;
+  height: min(70vh, 560px);
+  border: 1px solid var(--green-100);
+  border-radius: var(--radius-md);
+  background: var(--white);
+}
+
+@media (max-width: 640px) {
+  .modal-pdf-frame { height: 55vh; }
+}

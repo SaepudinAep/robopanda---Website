@@ -166,7 +166,9 @@ CREATE TABLE public.landing_testimonials (
   updated_at        timestamptz NOT NULL DEFAULT now(),
   updated_by        uuid REFERENCES auth.users(id),
   published_at      timestamptz,
-  published_by      uuid REFERENCES auth.users(id)
+  published_by      uuid REFERENCES auth.users(id),
+  CONSTRAINT landing_testimonials_publish_requires_consent
+    CHECK (NOT is_published OR consent_obtained)
 );
 
 CREATE TABLE public.landing_partners (
@@ -303,7 +305,7 @@ GRANT SELECT (id, level_id, name, age_range, description, highlights, emoji, ord
 GRANT SELECT (id, question, answer, order_index, is_published)
   ON public.landing_faqs TO anon;
 GRANT SELECT (id, quote, author_name, author_role, rating, avatar_url,
-              order_index, is_published, consent_obtained)
+              order_index, is_published)
   ON public.landing_testimonials TO anon;
 GRANT SELECT (id, name, logo_url, website_url, order_index, is_published)
   ON public.landing_partners TO anon;
