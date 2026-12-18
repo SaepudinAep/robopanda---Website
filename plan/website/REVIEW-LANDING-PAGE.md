@@ -191,6 +191,42 @@ tanpa build step, mengikuti brand & font yang sudah kamu pakai):
 
 ---
 
+## 8. Pengelolaan konten landing page dari Admin
+
+### Kondisi yang ditemukan
+
+Repo admin yang diperiksa adalah [`SaepudinAep/robotic---admin`](https://github.com/SaepudinAep/robotic---admin). Pemeriksaan dilakukan pada checkout lokal tanggal 2026-12-18; skema di repo merupakan snapshot dan perlu dicocokkan dengan database aktif.
+
+- Aplikasi Admin memakai modul dinamis berdasarkan `menu_categories` dan `app_menus`. `modules/menu-manager.js` mengatur navigasi aplikasi, bukan isi halaman marketing.
+- Sudah ada pola CRUD yang dapat dijadikan acuan, misalnya `modules/guru-materi.js` untuk materi/RPP dan modul galeri untuk mengelola media.
+- Pada `schema.sql` yang diperiksa tidak ditemukan tabel CMS landing page seperti konten situs, program publik, FAQ, testimoni, atau `leads`.
+- `landing-proposal.html` masih berupa prototipe statis. Usulan form `leads` pada dokumen ini belum berarti tabel dan alur inputnya sudah tersedia.
+
+### Rancangan yang disarankan
+
+1. Tambahkan modul khusus, misalnya **Konten Website**, ke sidebar Admin. Daftarkan route lewat mekanisme menu yang sudah ada dan gunakan kategori `admin_v2` atau `all`, sesuai filter kategori yang dibaca aplikasi Admin V2. Jangan menggunakan menu manager sebagai editor konten.
+2. Mulai dari form konten yang diperlukan:
+   - **Pengaturan halaman:** headline/subheadline hero, label dan tautan CTA, nomor WhatsApp, kontak, serta metadata SEO.
+   - **Program:** nama/jenjang, rentang usia (setelah diverifikasi), deskripsi, capaian, urutan, dan status publikasi.
+   - **FAQ dan testimoni:** tambah/edit, urutkan, simpan sebagai draft, dan publikasikan setelah ditinjau.
+   - **Galeri pilihan:** gunakan media yang memang disetujui untuk publik. Jangan menyimpulkan bahwa status `is_published` saja berarti foto anak sudah mendapat izin khusus untuk landing page.
+3. Pisahkan **data konten publik** dari **data calon pendaftar**. Form konsultasi dapat menulis ke tabel `leads` yang dibuat khusus; jangan campur data kontak orang tua dengan tabel konten yang dibaca publik.
+4. Sediakan pratinjau sebelum publikasi, validasi input, status draft/published, urutan tampilan, serta informasi siapa yang mengubah atau memublikasikan konten. Batasi pengelolaan konten ke role yang ditetapkan, misalnya `super_admin`.
+5. Landing page hanya membaca konten yang sudah dipublikasikan dan tetap memiliki fallback statis bila Supabase gagal. Atur serta uji RLS: pengunjung publik tidak boleh membaca `leads` atau draft, dan aturan akses tidak boleh hanya bergantung pada penyembunyian menu di browser.
+6. Untuk `leads`, simpan data seminimal mungkin, sediakan persetujuan privasi, validasi dan proteksi spam. Izin insert publik harus terbatas; pembacaan dan pengelolaan lead hanya untuk staf berwenang. Kirim notifikasi email/WhatsApp melalui layanan server-side, bukan dengan menyimpan secret di JavaScript browser.
+
+### Urutan penerapan lintas repo
+
+1. Sepakati field, pemilik konten, dan alur persetujuan.
+2. Buat migrasi skema dan policy RLS yang ditinjau untuk tabel konten dan `leads`.
+3. Buat modul input di repo Admin, lalu daftarkan menunya untuk Admin V2.
+4. Hubungkan landing page ke data **published-only**, dengan fallback dan tampilan error yang jelas.
+5. Uji perubahan konten, preview/publish, hak akses tiap role, pengiriman lead anonim, serta tampilan saat database tidak tersedia.
+
+Rancangan tabel di atas adalah usulan baru, bukan fitur atau tabel yang sudah terverifikasi ada di repo Admin maupun database live. Jangan menerapkan migrasi ke production sebelum field, RLS, dan alur persetujuan disepakati.
+
+---
+
 *Dibuat sebagai bahan diskusi. Semua "data" di `landing-proposal.html` adalah contoh (placeholder)
 dan harus diganti dengan data asli Robopanda sebelum dipublikasikan.*
 
