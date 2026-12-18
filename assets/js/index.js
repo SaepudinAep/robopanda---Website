@@ -5,7 +5,7 @@
  * Format: Plain Text (Huawei T10s Optimized)
  */
 
-import { supabase } from './config.js';
+import { supabase, setRememberMe } from './config.js';
 import { escapeHtml } from './utils.js';
 
 // --- 1. STATE MANAGEMENT ---
@@ -203,6 +203,11 @@ async function handleLogin() {
     const btn = document.getElementById('btn-do-login');
     
     if (!email || !password) return alert("Lengkapi data!");
+
+    // Simpan preferensi "Ingat saya" SEBELUM login agar token sesi masuk ke
+    // localStorage (diingat) atau sessionStorage (hanya selama browser terbuka).
+    const rememberEl = document.getElementById('login-remember');
+    setRememberMe(rememberEl ? rememberEl.checked : true);
     
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';

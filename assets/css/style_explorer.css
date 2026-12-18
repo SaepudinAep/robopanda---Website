@@ -1676,3 +1676,35 @@ button {
     max-width: 100%;
   }
 }
+
+/* =========================================
+   "Ingat saya" (Remember Me) - modal login
+   ========================================= */
+.login-box .form-group-remember {
+  margin-top: calc(var(--space-2) * -1);
+  margin-bottom: var(--space-4);
+}
+
+.login-box .remember-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+  text-transform: none;
+  letter-spacing: 0;
+  margin-bottom: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.login-box .remember-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
