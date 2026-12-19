@@ -13,6 +13,10 @@ Untuk instalasi CMS yang sudah ada, [`0003_landing_hero_slides.up.sql`](./0003_l
 menambahkan tabel foto slideshow hero. Jalankan migrasi ini satu kali setelah meninjau dan mengujinya
 di staging. Jangan jalankan ulang file all-in-one pada project yang sudah memiliki CMS.
 
+Untuk tabel `landing_hero_slides` yang sudah ada, [`0004_landing_hero_crop_settings.up.sql`](./0004_landing_hero_crop_settings.up.sql)
+menambahkan posisi fokus dan zoom per foto tanpa constraint validasi. Nilai lama otomatis memakai
+fokus tengah dan zoom 100%. Jalankan migrasi ini sebelum memasang versi Admin dan website yang mendukung crop.
+
 File `0001_landing_cms_tables.up.sql`, `0002_landing_cms_rls.up.sql`, serta pasangan `.down.sql`
 adalah rancangan migrasi terpisah yang lebih lama. **Jangan jalankan bersamaan atau setelah file
 all-in-one.** File all-in-one sengaja berhenti jika menemukan tabel/helper CMS yang sudah ada.
@@ -40,6 +44,15 @@ all-in-one.** File all-in-one sengaja berhenti jika menemukan tabel/helper CMS y
 4. Setelah fungsi Admin dan situs dipasang, jalankan migrasi di SQL Editor hanya setelah project
    target dipastikan benar. **Migrasi ini belum saya jalankan ke Production.**
 
+## Menambahkan pengaturan crop ke slideshow yang sudah ada
+
+1. Pastikan tabel `public.landing_hero_slides` sudah tersedia.
+2. Tinjau dan uji [`0004_landing_hero_crop_settings.up.sql`](./0004_landing_hero_crop_settings.up.sql)
+   di staging. Migrasi ini menambahkan `crop_x`, `crop_y`, dan `crop_zoom`, beserta grant baca publik
+   untuk metadata framing; migrasi tidak mengubah URL foto atau nilai consent.
+3. Jalankan migrasi di project target sebelum memasang versi Admin dan website yang membaca kolom crop.
+   **Migrasi ini belum saya jalankan ke Production.**
+
 Script ini tidak mengubah grants, policy, atau trigger pada `user_profiles`; role CMS dibaca dari
 profil aktif (`role` dan `is_active`). Jadi akses pengelolaan pengguna Admin yang sudah ada tidak
 diubah oleh migrasi CMS ini.
@@ -61,8 +74,9 @@ memverifikasi pengaturan proyek tersebut. Helper dipanggil dari policy, bukan un
 - Trigger memperbarui `updated_at` saat konten diubah.
 - Tabel `landing_hero_slides` hanya menampilkan foto terbit dengan izin publikasi kepada publik;
   database menolak publikasi tanpa `consent_obtained = true`. Kolom consent tidak diberikan kepada
-  anon. Hanya `super_admin` yang dapat mengelola foto, teks alternatif, caption, consent, dan urutannya.
-  Upload foto Admin menggunakan signed upload Cloudinary; database hanya menyimpan URL Cloudinary.
+  anon. Hanya `super_admin` yang dapat mengelola foto, teks alternatif, caption, crop, consent, dan urutannya.
+  Posisi fokus dan zoom disimpan per slide; Upload foto Admin menggunakan signed upload Cloudinary;
+  database hanya menyimpan URL Cloudinary dan metadata crop.
 - Jika landing nanti melakukan join/baca langsung ke `public.levels`, pastikan grant dan policy RLS
   tabel itu mengizinkan data yang memang perlu ditampilkan. Migrasi ini tidak mengubah akses `levels`.
 - Insert leads dari `anon` belum memiliki rate limit/CAPTCHA. Sebelum produksi, pertimbangkan
@@ -78,4 +92,5 @@ database agar menu Slideshow Hero berfungsi.
 Transaksi otomatis membatalkan seluruh perubahan jika eksekusi gagal. Rollback
 [`0003_landing_hero_slides.down.sql`](./0003_landing_hero_slides.down.sql) menghapus permanen data
 slide; ekspor dahulu dan jalankan hanya setelah memastikan tidak ada data yang perlu dipertahankan.
-Cloudinary assets harus dikelola terpisah.
+[`0004_landing_hero_crop_settings.down.sql`](./0004_landing_hero_crop_settings.down.sql) hanya boleh
+dijalankan bila pengaturan crop yang tersimpan memang boleh dihapus. Cloudinary assets harus dikelola terpisah.

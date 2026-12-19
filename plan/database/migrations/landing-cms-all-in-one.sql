@@ -195,6 +195,9 @@ CREATE TABLE public.landing_hero_slides (
   caption      text
                CHECK (caption IS NULL OR length(btrim(caption)) <= 160),
   order_index  integer NOT NULL DEFAULT 0 CHECK (order_index >= 0),
+  crop_x       smallint NOT NULL DEFAULT 50,
+  crop_y       smallint NOT NULL DEFAULT 50,
+  crop_zoom    smallint NOT NULL DEFAULT 100,
   consent_obtained boolean NOT NULL DEFAULT false,
   is_published boolean NOT NULL DEFAULT false,
   created_at   timestamptz NOT NULL DEFAULT now(),
@@ -345,7 +348,7 @@ GRANT SELECT (id, quote, author_name, author_role, rating, avatar_url,
   ON public.landing_testimonials TO anon;
 GRANT SELECT (id, name, logo_url, website_url, order_index, is_published)
   ON public.landing_partners TO anon;
-GRANT SELECT (id, image_url, alt_text, caption, order_index, is_published)
+GRANT SELECT (id, image_url, alt_text, caption, order_index, crop_x, crop_y, crop_zoom, is_published)
   ON public.landing_hero_slides TO anon;
 GRANT INSERT (name, phone, email, message, source, consent)
   ON public.leads TO anon, authenticated;

@@ -31,6 +31,12 @@ async function initializeHeroCarousel() {
         const image = document.createElement('img');
         image.src = optimizedImageUrl(slide.image_url);
         image.alt = slide.alt_text;
+        const cropX = cropValue(slide.crop_x, 50, 0, 100);
+        const cropY = cropValue(slide.crop_y, 50, 0, 100);
+        const cropZoom = cropValue(slide.crop_zoom, 100, 100, 250);
+        image.style.objectPosition = `${cropX}% ${cropY}%`;
+        image.style.transformOrigin = `${cropX}% ${cropY}%`;
+        image.style.transform = `scale(${cropZoom / 100})`;
         image.loading = index === 0 ? 'eager' : 'lazy';
         image.decoding = 'async';
         figure.appendChild(image);
@@ -57,6 +63,12 @@ async function initializeHeroCarousel() {
 
 function optimizedImageUrl(url) {
     return url.replace('/upload/', '/upload/f_auto,q_auto,w_1600,c_limit/');
+}
+
+function cropValue(value, fallback, min, max) {
+    const number = Number(value);
+    if (value == null || !Number.isFinite(number)) return fallback;
+    return Math.min(max, Math.max(min, number));
 }
 
 function createControls(slides, slideElements) {

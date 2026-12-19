@@ -92,8 +92,12 @@ export async function getPartners() {
 
 export async function getHeroSlides() {
     const rows = await safeSelect('landing_hero_slides',
+        supabase.from('landing_hero_slides').select('id,image_url,alt_text,caption,order_index,crop_x,crop_y,crop_zoom').eq('is_published', true).order('order_index', { ascending: true }));
+    if (rows !== null) return rows;
+
+    const legacyRows = await safeSelect('landing_hero_slides',
         supabase.from('landing_hero_slides').select('id,image_url,alt_text,caption,order_index').eq('is_published', true).order('order_index', { ascending: true }));
-    return rows ?? [];
+    return legacyRows?.map(slide => ({ ...slide, crop_x: 50, crop_y: 50, crop_zoom: 100 })) ?? [];
 }
 
 // Muat semua konten publik sekaligus (paralel).

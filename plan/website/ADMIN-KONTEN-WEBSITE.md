@@ -90,7 +90,7 @@ Konten publik dipisah dari data pendaftar. Semua tabel memakai `is_published` + 
 | `landing_faqs` | Pertanyaan umum | `question`, `answer`, `order_index`, `is_published` |
 | `landing_testimonials` | Testimoni orang tua/siswa | `quote`, `author_name`, `rating`, `consent_obtained`, `is_published` |
 | `landing_partners` | Logo sekolah/mitra | `name`, `logo_url`, `order_index`, `is_published` |
-| `landing_hero_slides` | Foto hero slideshow landing page | `image_url` (Cloudinary), `alt_text`, `caption`, `order_index`, `consent_obtained`, `is_published` |
+| `landing_hero_slides` | Foto hero slideshow landing page | `image_url` (Cloudinary), `alt_text`, `caption`, `order_index`, `crop_x`, `crop_y`, `crop_zoom`, `consent_obtained`, `is_published` |
 | `leads` | Calon pendaftar (form konsultasi) | `name`, `phone`, `email`, `status`, `consent` |
 
 Slideshow hero berganti otomatis setiap 6 detik, berhenti saat pointer/fokus berada di area carousel,
@@ -472,9 +472,11 @@ export async function submitLead(payload) {
    kanal notifikasi (email/WhatsApp) — lewat layanan server-side mana?
 5. **Multi-sekolah**: apakah konten landing perlu dibedakan per sekolah/cabang, atau satu konten
    global? (memengaruhi skema `school_id`).
-6. **Kurasi foto hero (diputuskan)**: super admin dapat memilih foto dari `gallery_contents`
-   atau cover materi level Robotic. Pilihan disimpan sebagai draft di `landing_hero_slides`;
-   foto hanya tampil setelah izin penggunaan dikonfirmasi dan slide diterbitkan. Landing page
+6. **Kurasi foto hero (diputuskan)**: super admin dapat memilih foto dari Galeri Sekolah,
+   Galeri Private, cover materi Robotic, atau cover `materi_private`. Sumber Sekolah dan Private
+   ditampilkan terpisah. Pilihan disimpan sebagai draft di `landing_hero_slides`; persetujuan
+   penggunaan website harus dikonfirmasi sebelum slide diterbitkan, terutama untuk foto siswa.
+   Admin dapat mengatur posisi fokus dan zoom per slide tanpa mengubah file sumber. Landing page
    tidak membaca seluruh galeri kelas secara langsung.
 
 ---
