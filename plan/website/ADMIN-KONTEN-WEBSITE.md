@@ -472,8 +472,10 @@ export async function submitLead(payload) {
    kanal notifikasi (email/WhatsApp) — lewat layanan server-side mana?
 5. **Multi-sekolah**: apakah konten landing perlu dibedakan per sekolah/cabang, atau satu konten
    global? (memengaruhi skema `school_id`).
-6. **Galeri pilihan**: apakah landing menampilkan `gallery_contents` yang ada (`is_published`)
-   atau perlu tabel kurasi terpisah agar hanya karya pilihan yang tayang?
+6. **Kurasi foto hero (diputuskan)**: super admin dapat memilih foto dari `gallery_contents`
+   atau cover materi level Robotic. Pilihan disimpan sebagai draft di `landing_hero_slides`;
+   foto hanya tampil setelah izin penggunaan dikonfirmasi dan slide diterbitkan. Landing page
+   tidak membaca seluruh galeri kelas secara langsung.
 
 ---
 
