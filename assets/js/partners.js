@@ -36,10 +36,12 @@ async function initPartners() {
             img.alt = partner.name || 'Partner';
             img.loading = 'lazy';
             card.appendChild(img);
-        } else {
+        }
+
+        if (partner.name) {
             const span = document.createElement('span');
             span.className = 'partner-name';
-            span.textContent = partner.name || '';
+            span.textContent = partner.name;
             card.appendChild(span);
         }
 
